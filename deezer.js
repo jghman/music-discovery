@@ -5,7 +5,7 @@ function makeDeezer(ask) {
   const flat = s => s.normalize('NFKD').toLowerCase().replace(/&/g, ' and ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   const plain = s => s.replace(/[(\[].*?[)\]]/g, ' ').replace(/\s[-–—]\s.*$/, ' ').replace(/\s(feat|ft|featuring)\b.*$/i, ' ').replace(/"/g, ' ').replace(/\s+/g, ' ').trim() || s.replace(/"/g, ' ').trim();
   const lead = s => (s.replace(/[(\[].*?[)\]]/g, ' ').trim() || s).replace(/\s(feat|ft|featuring|with|vs)\b.*$/i, '').replace(/"/g, ' ').trim();
-  const OTHER = /\b(live|remix|rmx|mix|karaoke|instrumental|acoustic|demo|cover|tribute|lullaby|8 bit|sped up|slowed|unplugged|medley|commentary|interview)\b/g; // another version, unless our title says the same
+  const OTHER = /\b(live|remix|rmx|mix|karaoke|instrumental|acoustic|demo|cover|tribute|lullaby|8 bit|sped up|slowed|unplugged|medley|commentary|interview|reprise|piano version|arrange)\b/g; // another version, unless our title says the same
   const kinds = s => [...new Set(flat(s).match(OTHER) || [])].sort().join();
   const has = (a, b) => ` ${a} `.includes(` ${b} `);
 
@@ -29,7 +29,7 @@ function makeDeezer(ask) {
       // Usual case. Or: small differences in the title, but the same length. Or: classical music, where Deezer gives the performer and the title names the composer.
       const ok = by && same && kinds(r.title) === K && off <= Math.max(30, sec * .25)
         || by && close && agree(f, F) && alike(f, F) >= .6
-        || close && (has(f, last) || has(B, last)) && agree(f, F) && alike(f, F) >= .7;
+        || close && kinds(r.title) === K && (has(f, last) || has(B, last)) && agree(f, F) && alike(f, F) >= .7;
       if (!ok) continue;
       const cost = off + (a === A ? 0 : 20) + (f === F ? 0 : 5) + (kinds(B) === K ? 0 : 15);
       if (cost < low) { low = cost; best = r; }

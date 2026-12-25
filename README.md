@@ -20,7 +20,7 @@ Then open <http://localhost:8000>. A double click on `index.html` is not suffici
 
 ## Sound in the swipe mode
 
-The page looks up a 30-second clip of each song in the public search of [Deezer](https://developers.deezer.com), when the song appears. This needs no key and no script, and nothing is stored. In a test with random songs, Deezer had a little under half of them. A song without sound is not shown while swiping, but it can still be recommended.
+The page looks up a 30-second clip of each song in the public search of [Deezer](https://developers.deezer.com), when the song appears. This needs no key and no script, and nothing is stored. In a test, Deezer had 172 of 300 random songs (57%). A song without sound is not shown while swiping, but it can still be recommended.
 
 Deezer allows only non-commercial use, and it can change or stop the service. If it does not answer, the page uses the videos below, and then colored covers.
 

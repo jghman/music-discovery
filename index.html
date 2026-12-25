@@ -239,7 +239,7 @@ finder('f1',i=>{tab='own';setList([i])},()=>[]);finder('f2',i=>setList([...st.li
 /* ---------- 2. swipe ---------- */
 const FAMOUS=['ABBA','Queen','The Beatles','Nina Simone','David Bowie','Muse','Gorillaz','Daft Punk','Katy Perry','Billy Joel','Taylor Swift','Sting','The Who','Depeche Mode','Cyndi Lauper','Marvin Gaye','Bon Jovi','Eminem','Dire Straits','Ramones','Portishead','Miles Davis','Rammstein','Lana Del Rey','Bruce Springsteen','Led Zeppelin','Enya','2Pac','Ludwig van Beethoven','Ennio Morricone','Hans Zimmer','Linkin Park','Alanis Morissette','The Doors','Paco de Lucía','Cesária Évora','Peter Tosh','Kraftwerk'];
 let known=[];
-/* Sound while swiping. Deezer has a 30-second clip for about half of the songs. The clip is looked up when it is needed, never stored.
+/* Sound while swiping. Deezer has a 30-second clip for a little more than half of the songs. The clip is looked up when it is needed, never stored.
    If Deezer has no clip, a video of videos.json is offered. A song with neither is not shown, but it can still be recommended.
    A video starts only when the visitor asks for it, because YouTube can put an advertisement before it, and its data may be kept for 30 days. */
 const CLIP=30,au=new Audio(),found=new Map();let deezer=makeDeezer(),fails=0,gone=0,len=null,clips=null,player=null,mode='cover',auto=true,want=false,playing=false,broken=new Set(),turn=0,ahead=null;
