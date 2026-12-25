@@ -18,9 +18,15 @@ python3 -m http.server 8000
 
 Then open <http://localhost:8000>. A double click on `index.html` is not sufficient, because the browser then blocks the data files.
 
-## Add video clips to the swipe mode
+## Sound in the swipe mode
 
-Without `videos.json`, the swipe mode shows colored covers. With at least 40 videos, it offers 30-second clips. A clip starts when the visitor presses **Play**, because YouTube can show an advertisement before each video. The **Autoplay** switch starts each clip automatically. Only the songs shown while swiping need a video. The recommendations always come from the complete catalogue.
+The page looks up a 30-second clip of each song in the public search of [Deezer](https://developers.deezer.com), when the song appears. This needs no key and no script, and nothing is stored. In a test with random songs, Deezer had a little under half of them. A song without sound is not shown while swiping, but it can still be recommended.
+
+Deezer allows only non-commercial use, and it can change or stop the service. If it does not answer, the page uses the videos below, and then colored covers.
+
+## Optional: YouTube videos for songs that Deezer does not have
+
+The file `videos.json` is used when it has at least 40 videos. A video starts when the visitor presses **Play**, because YouTube can show an advertisement before each video.
 
 1. In the [Google Cloud console](https://console.cloud.google.com/), create a project, enable **YouTube Data API v3**, and create an **API key**. Restrict the key to that API.
 2. Create a file `youtube-key.txt` beside `index.html`, with the key and nothing else. Git ignores this file. Never put the key anywhere else.
@@ -45,8 +51,10 @@ A free account needs a public repository for GitHub Pages, so everybody can see 
 | `index.html` | The page |
 | `engine.js` | The method: distances, detection, recommendations and learning |
 | `songs.json` | 50,163 songs: id, title, artist, year, voice, female voice, acoustic, electronic, aggressive, danceable, relaxed, tempo, key, mode, timbre |
+| `deezer.js` | Finds the clip of a song on Deezer |
+| `lengths.json` | The length of each song in seconds, in the order of `songs.json` |
 | `random.json` | Results of 4,000 random playlists of each size, computed in advance |
-| `deck.json` | 800 songs that can be shown while swiping, in order of use |
+| `deck.json` | 800 songs for which the script looks for a video, in order of use |
 | `videos.json` | Created by the script: the video of each song |
 | `review.html` | A page to check the videos |
 | `tools/find_videos.py` | The script that finds the videos |
@@ -55,5 +63,6 @@ A free account needs a public repository for GitHub Pages, so everybody can see 
 ## Data and limits
 
 - The values come from the [AcousticBrainz](https://acousticbrainz.org) sample of 2022, which is in the public domain (CC0). They are automatic estimates and can be wrong.
+- The clips and the covers of the albums come from Deezer, under its own terms and privacy policy.
 - The videos are played by the official YouTube player, which must stay visible. Its terms and privacy policy apply.
 - The catalogue is a sample. It has many film scores, and genre, country and lyrics are not included yet.
