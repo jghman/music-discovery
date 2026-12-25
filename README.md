@@ -20,7 +20,7 @@ Then open <http://localhost:8000>. A double click on `index.html` is not suffici
 
 ## Add video clips to the swipe mode
 
-Without `videos.json`, the swipe mode shows colored covers. With at least 40 videos, it plays 30-second clips. Only the songs shown while swiping need a video. The recommendations always come from the complete catalogue.
+Without `videos.json`, the swipe mode shows colored covers. With at least 40 videos, it offers 30-second clips. A clip starts when the visitor presses **Play**, because YouTube can show an advertisement before each video. The **Autoplay** switch starts each clip automatically. Only the songs shown while swiping need a video. The recommendations always come from the complete catalogue.
 
 1. In the [Google Cloud console](https://console.cloud.google.com/), create a project, enable **YouTube Data API v3**, and create an **API key**. Restrict the key to that API.
 2. Create a file `youtube-key.txt` beside `index.html`, with the key and nothing else. Git ignores this file. Never put the key anywhere else.
