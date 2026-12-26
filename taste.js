@@ -49,5 +49,29 @@ function makeTaste(E) {
   }
   // The final songs, from all the liked places. One song per artist in each group of ten.
   function harvest(G, k, skip, only, rnd, ok) { const L = [], bar = new Set(skip); let g = new Set(); for (let q = 0; L.length < k && q < 3 * k; q++) { if (L.length % 10 === 0) g = new Set(); const b = G.around(G.place(rnd), i => !bar.has(i) && !g.has(E.songs[i].key) && (!ok || ok[i]), only); if (b < 0) break; bar.add(b); g.add(E.songs[b].key); L.push(b); } return L; }
-  return { learn, next, harvest, far };
+  /* Two parts of a list that lie far apart, or null. The songs are divided around two of them, in genre, sound and mood together or in one characteristic.
+     s compares the distances inside the parts with the distances between them. Its limits come from lists that have one theme and from random lists. */
+  const ALL = [.05, .05, 0, .1, .06, .1, 0, .06, 0, 0, 0, .2, .38, 0], ONE = [0, 3, 4, 5, 6, 7, TEMPO], PART = 3;
+  function cut(L, W, most) {
+    const n = L.length, D = L.map(i => L.map(j => { let t = 0; if (i !== j) for (const f of F) if (W[f]) t += W[f] * Math.min(most, far(f, i, j)); return Math.sqrt(t); })); let best = null;
+    for (let a = 0; a < n; a++) for (let b = 0; b < a; b++) {
+      const g = L.map((_, i) => D[i][a] <= D[i][b] ? 0 : 1), m = g.reduce((x, y) => x + y, 0); if (Math.min(m, n - m) < Math.max(PART, n / 4)) continue;
+      let u = 0, un = 0, v = 0, vn = 0; for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) if (g[i] === g[j]) { u += D[i][j]; un++; } else { v += D[i][j]; vn++; }
+      const s = v ? 1 - u / un / (v / vn) : 0; if (!best || s > best.s) best = { s, g };
+    }
+    return best;
+  }
+  function parts(list) {
+    const L = list.length > 60 ? list.filter((_, k) => k % Math.ceil(list.length / 60) === 0) : list, n = L.length; if (n < 2 * PART) return null;
+    let best = cut(L, ALL, 3); best = best && best.s >= .3 ? { g: best.g, f: -1 } : null;
+    if (!best) for (const f of ONE) {
+      if (L.filter(i => E.code[f][i] >= 0).length < .8 * n) continue; const c = cut(L, F.map(k => k === f ? 1 : 0), 9); if (!c) continue;
+      const place = z => { const v = L.filter((i, k) => c.g[k] === z && E.code[f][i] >= 0).map(i => E.rankOf[f][E.code[f][i]]); return v.reduce((a, b) => a + b, 0) / v.length; };
+      const more = c.s - ((n < 8 ? .94 : n < 12 ? .9 : n < 18 ? .86 : .83) - (f === TEMPO ? .05 : 0)); if (more > 0 && Math.abs(place(0) - place(1)) > .45 && (!best || more > best.more)) best = { g: c.g, f, more };
+    }
+    if (!best) return null; const P = [0, 1].map(z => L.filter((_, k) => best.g[k] === z)), W = best.f < 0 ? ALL : F.map(k => k === best.f ? 1 : 0);
+    if (L !== list) { const S = new Set(L), Q = P.map(p => p.slice()), near = (i, q) => q.reduce((t, j) => t + F.reduce((u, f) => u + (W[f] ? W[f] * Math.min(3, far(f, i, j)) : 0), 0), 0) / q.length; for (const i of list) if (!S.has(i)) P[near(i, Q[0]) <= near(i, Q[1]) ? 0 : 1].push(i); }
+    if (P[1].length > P[0].length) P.reverse(); return { P, f: best.f };
+  }
+  return { learn, next, harvest, far, parts };
 }

@@ -7,7 +7,7 @@ A web page to discover music that you do not know yet, among 50,163 songs. It of
 
 Two smaller entries complete them:
 
-3. **Playlist:** paste songs that you like. The page finds what unites them and recommends similar songs.
+3. **Playlist:** paste songs that you like. The page finds what unites them and recommends similar songs. When the songs form two groups that are far apart, each group has its own recommendations.
 4. **Characteristics:** choose the genre, the country, the tempo, the year, the voice and other values.
 
 The swipe mode can start from the other three. It then shows only songs near the playlist, songs with the chosen characteristics, or songs near a point of the map.
