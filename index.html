@@ -218,14 +218,18 @@ const PRIOR=norm0([.05,.05,.02,.1,.06,.1,.03,.06,.03,0,.02,.1,.33,.05]);let pt=n
 function norm0(w){const s=w.reduce((a,b)=>a+b,0);return w.map(x=>x/s)}
 function splitUp(){
   const T=st.list.length?TS.parts(st.list):null,main=L=>GO.filter(n=>L.filter(i=>kinds(i).includes(n)).length>=L.length/2);if(!T||T.f<0&&main(T.P[0]).some(n=>main(T.P[1]).includes(n))){pt=null;return} // one shared genre: one part
-  const all=E.detect(st.list)?.weights||EQ;
-  pt={L:T.P,sims:T.P.map(E.similarities),W:T.P.map(L=>{const h=E.detect(L)?.weights;return norm0(PRIOR.map((p,f)=>(h?.5*h[f]+.25*all[f]+.25*p:.5*all[f]+.5*p)+(f===T.f?.5:0)))}),rank:new Map()};
+  const H=E.detect(st.list),all=H?.weights||EQ;
+  pt={L:T.P,sims:T.P.map(E.similarities),W:T.P.map(L=>{const h=E.detect(L)?.weights;return norm0(PRIOR.map((p,f)=>(h?.5*h[f]+.25*all[f]+.25*p:.5*all[f]+.5*p)+(f===T.f?.5:0)))}),rank:new Map(),
+    // The two groups can still agree in something. Then the characteristics that separate them do not matter, and the songs that agree can come from any group or from neither.
+    W0:null};
+  // The average distance between the groups must be small there: below 40% of the distance of random songs. Otherwise only the larger group agrees.
+  const same=FACETS.map((_,f)=>{if(!H?.facets[f].relevant||f===T.f)return false;let t=0;for(const i of T.P[0])for(const j of T.P[1])t+=TS.far(f,i,j);return t<.4*T.P[0].length*T.P[1].length});if(same.includes(true))pt.W0=norm0(all.map((w,f)=>same[f]?w:0));
   const say=L=>T.f<0?tagsOf(L).slice(0,2).join(', ')||'mixed':E.label(T.f,L);pt.names=T.P.map(say);
   if(pt.names[0]===pt.names[1])for(const f of [5,3,4,7,6]){const n=T.P.map(L=>E.label(f,L));if(n[0]!==n[1]){pt.names=pt.names.map((x,k)=>x+', '+n[k]);break}}
 }
 function ranked(k,W){const key=k+JSON.stringify(W);if(!pt.rank.has(key)){if(pt.rank.size>7)pt.rank.clear();const s=E.scores(pt.sims[k],W),o=Uint32Array.from(s,(_,i)=>i).sort((a,b)=>s[b]-s[a]||a-b),r=new Float64Array(s.length);o.forEach((i,q)=>r[i]=(q+1)/pt.L[k].length);pt.rank.set(key,r)}return pt.rank.get(key)}
-const both=()=>pt&&!st.part,sides=found=>pt.W.map((W,k)=>ranked(k,found?W:weights()));
-const listScores=(found=st.mode==='found')=>{if(!both())return E.scores(sim,found?(hyp?hyp.weights:EQ):weights());const [a,b]=sides(found);return a.map((x,i)=>-Math.min(x,b[i]))};
+const agree=()=>pt&&!st.part&&pt.W0,both=()=>pt&&!st.part&&!pt.W0,sides=found=>pt.W.map((W,k)=>ranked(k,found?W:weights()));
+const listScores=(found=st.mode==='found')=>{if(!both())return E.scores(sim,found?agree()||(hyp?hyp.weights:EQ):weights());const [a,b]=sides(found);return a.map((x,i)=>-Math.min(x,b[i]))};
 // The proposals for the playlist. With two parts, they alternate according to the sizes of the parts.
 function proposals(k,found){
   if(!both())return E.best(listScores(found),st.list,k);const Q=sides(found??st.mode==='found').map(x=>E.best(x.map(v=>-v),st.list,k)),n=pt.L.map(L=>L.length),at=[0,0],out=new Set();
@@ -237,16 +241,16 @@ function tagsOf(L){
   const left=new Set(L.filter(i=>E.code[GENRE][i]>=0||kinds(i).length)),least=Math.max(2,left.size*.2),out=[];while(out.length<3){let b='',v=0;for(const [n,{S,w}] of T){let c=0;for(const i of S)if(left.has(i))c++;if(c>=least&&c*w>v){v=c*w;b=n}}if(!b)break;out.push(b);for(const i of T.get(b).S)left.delete(i)}
   return out;
 }
-const norm1=w=>{const s=w.reduce((a,b)=>a+b,0);return s?w.map(x=>x/s):EQ},weights=()=>st.mode==='found'?(both()?norm0(pt.W[0].map((x,f)=>x*pt.L[0].length+pt.W[1][f]*pt.L[1].length)):hyp?hyp.weights:EQ):st.mode==='equal'?EQ:norm1(st.mine);
+const norm1=w=>{const s=w.reduce((a,b)=>a+b,0);return s?w.map(x=>x/s):EQ},weights=()=>st.mode==='found'?(both()?norm0(pt.W[0].map((x,f)=>x*pt.L[0].length+pt.W[1][f]*pt.L[1].length)):agree()||(hyp?hyp.weights:EQ)):st.mode==='equal'?EQ:norm1(st.mine);
 function setList(list,how='',name='own'){past.push({...st});if(past.length>50)past.shift();st={list,how,name,mode:'found',mine:null};mp.own=null;page=0;analyse()}
 const once=(x,k,a)=>!(x==='electronic sound'&&a.includes('electronic')); // the genre already says it
 function headline(){
-  const L=st.part&&pt?pt.L[st.part-1]:st.list,n=L.length,songs=count(n,'song');if(pt)return st.part?[Cap(pt.names[st.part-1]),`${songs}, one part of your playlist.`]:['Two parts',`${songs} in two groups that are far apart: ${pt.names[0]}, and ${pt.names[1]}.`];if(!hyp){return ['Too early to say',`${songs}. Add ${5-n} more.`]}
-  const top=hyp.weights.map((_,k)=>k).sort((a,b)=>hyp.facets[b].score-hyp.facets[a].score),yes=top.filter(k=>hyp.facets[k].relevant).map(k=>hyp.facets[k].label).filter(once).slice(0,2);
-  return yes.length?[join(yes),songs]:['Nothing clear',hyp.facets[top[0]].score>1?`${songs}. Best guess: ${hyp.facets[top[0]].label}`:songs];
+  const L=st.part&&pt?pt.L[st.part-1]:st.list,n=L.length,songs=count(n,'song');if(pt&&!agree())return st.part?[Cap(pt.names[st.part-1]),`${songs}, one part of your playlist.`]:['Two parts',`${songs} in two groups that are far apart: ${pt.names[0]}, and ${pt.names[1]}.`];if(!hyp){return ['Too early to say',`${songs}. Add ${5-n} more.`]}
+  const top=hyp.weights.map((_,k)=>k).sort((a,b)=>hyp.facets[b].score-hyp.facets[a].score),yes=top.filter(k=>hyp.facets[k].relevant&&(!agree()||agree()[k]>0)).map(k=>hyp.facets[k].label).filter(once).slice(0,2);
+  return yes.length?[join(yes),agree()?`${songs} from two groups, ${pt.names[0]} and ${pt.names[1]}, that share this.`:songs]:['Nothing clear',hyp.facets[top[0]].score>1?`${songs}. Best guess: ${hyp.facets[top[0]].label}`:songs];
 }
 function analyse(){
-  splitUp();if(!pt)st.part=0;$('parts').hidden=!pt;if(pt)$('parts').innerHTML=['Both parts',...pt.names.map((x,k)=>`${esc(Cap(x))} <span class="soft">${pt.L[k].length}</span>`)].map((x,k)=>`<button class="pill" data-part="${k}" aria-pressed="${k===(st.part||0)}">${x}</button>`).join('');
+  splitUp();if(!pt)st.part=0;$('parts').hidden=!pt;if(pt)$('parts').innerHTML=[pt.W0?'What they share':'Both parts',...pt.names.map((x,k)=>`${esc(Cap(x))} <span class="soft">${pt.L[k].length}</span>`)].map((x,k)=>`<button class="pill" data-part="${k}" aria-pressed="${k===(st.part||0)}">${x}</button>`).join('');
   const L=st.part?pt.L[st.part-1]:st.list;hyp=L.length?E.detect(L):null;sim=L.length?E.similarities(L):null;
   if(L.length){const [h,s]=headline();$('head').textContent=h;$('sub').textContent=s;$('tell').hidden=!st.how;$('mosaic').innerHTML=[0,1,2,3].map(k=>cover(L[k%L.length],88)).join('');$('hero').style.setProperty('--a',`hsl(${hue(L[0])|0} 38% 34%)`)}
   FACETS.map((_,k)=>k).sort((a,b)=>hyp?hyp.facets[b].score-hyp.facets[a].score:a-b).forEach((k,p)=>{$('f_'+k).style.order=p;$('f_'+k).dataset.p=p});
