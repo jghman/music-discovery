@@ -361,7 +361,7 @@ const WI=[{k:'genre',n:'Genre',opt:GO,many:1,to:v=>({[GENRE]:v})},{k:'country',n
  {k:'acoustic',n:'Acoustic',min:0,max:100,mid:50,fmt:lvl,to:v=>({3:v/100})},{k:'dance',n:'Danceable',min:0,max:100,mid:50,fmt:lvl,to:v=>({6:v/100})},
  {k:'electronic',n:'Electronic',min:0,max:100,mid:50,fmt:lvl,to:v=>({4:v/100}),x:1},{k:'aggressive',n:'Aggressive',min:0,max:100,mid:50,fmt:lvl,to:v=>({5:v/100}),x:1},{k:'relaxed',n:'Relaxed',min:0,max:100,mid:50,fmt:lvl,to:v=>({7:v/100}),x:1},
  {k:'mode',n:'Major or minor',opt:['Major','Minor'],to:v=>({10:v?0:100}),x:1},{k:'key',n:'Key',opt:KEYS,sel:1,to:v=>({9:v}),x:1}];
-const IDEAS=[['Slow and acoustic',{tempo:68,acoustic:96}],['Aggressive eighties',{year:1985,aggressive:92}],['Jazz with a female voice',{genre:['jazz'],voice:2}],['French songs',{country:'FR',voice:1}],['Hip-hop from Germany',{genre:['hip-hop'],country:'DE'}]];
+const IDEAS=[['Slow and acoustic',{tempo:68,acoustic:96}],['Aggressive eighties',{year:1985,aggressive:92}],['Jazz with a female voice',{genre:['jazz'],voice:2}],['Singers from France',{country:'FR',voice:1}],['Hip-hop from Germany',{genre:['hip-hop'],country:'DE'}]];
 const bit=n=>1<<E.genres.indexOf(n);
 $('ideas').innerHTML=IDEAS.map((x,k)=>`<button class="pill" data-i="${k}">${x[0]}</button>`).join('');
 function wishes(){ // needs the genres and the countries of the catalogue
