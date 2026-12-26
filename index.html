@@ -25,20 +25,21 @@ button{min-height:44px;border:0;background:none;cursor:pointer;border-radius:8px
 .view>h1,.view>div>h1{padding-top:clamp(4px,1.6vw,18px)}
 @media(max-width:560px){#bar{gap:0 16px;padding-bottom:4px}#bar a:first-child{flex:1 0 100%}}
 </style></head><body><div id="app">
-<nav id="bar" aria-label="Main"><a href="#home">What unites your songs?</a><a href="#playlist">Playlist</a><a href="#swipe">Swipe</a><a href="#characteristics">Characteristics</a></nav>
+<nav id="bar" aria-label="Main"><a href="#home">What unites your songs?</a><a href="#playlist">Playlist</a><a href="#swipe">Swipe</a><a href="#characteristics">Characteristics</a><a href="#map">Map</a></nav>
 
 <style>
 #home{padding-top:clamp(8px,4vw,44px);gap:clamp(20px,3vw,36px)}#home>div:first-child{display:grid;gap:12px}#home>div p{font-size:18px}
-#ways{display:grid;gap:12px}@media(min-width:760px){#ways{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#ways{display:grid;gap:12px}@media(min-width:760px){#ways{grid-template-columns:repeat(2,minmax(0,1fr))}#ways a{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}#ways svg{height:100%}}@media(min-width:1000px){#ways{grid-template-columns:repeat(4,minmax(0,1fr))}#ways a{grid-template-columns:none}#ways svg{height:auto}}
 #ways a{display:grid;align-content:start;border-radius:16px;overflow:hidden;text-decoration:none;background:var(--card);transition:transform .2s}#ways a:hover{transform:translateY(-4px);background:var(--up)}
 #ways svg{display:block;width:100%;height:auto}#ways div{padding:18px 20px 24px;display:grid;gap:6px}#ways h2{font-size:24px;line-height:1.1}
 @media(max-width:759px){#ways a{grid-template-columns:120px minmax(0,1fr);align-items:stretch}#ways svg{height:100%}#ways div{align-content:center}#ways h2{font-size:20px}#ways div{padding:14px 16px}}
 </style>
-<section class="view" id="home"><div><h1 tabindex="-1">Find music you do not know yet</h1><p class="soft">Three ways to search among 50,000 songs.</p></div>
+<section class="view" id="home"><div><h1 tabindex="-1">Find music you do not know yet</h1><p class="soft">Four ways to search among 50,000 songs.</p></div>
 <div id="ways">
 <a href="#playlist"><svg viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="320" height="220" fill="#4a2fc4"/><rect x="64" y="34" width="96" height="76" fill="#3ee0c5"/><path d="M160 110a96 76 0 0 1 96-76v76z" fill="#ff8a5c"/><path d="M64 110h96v76H64z" fill="#ffd166"/><circle cx="112" cy="148" r="26" fill="#d13b7c"/><path d="M160 110h96v76h-96z" fill="#e9e6ff"/><path d="M178 172v-34M198 172v-50M218 172v-22M238 172v-42" stroke="#4a2fc4" stroke-width="9" stroke-linecap="round"/></svg><div><h2>Add a playlist</h2><p class="soft">Give songs that you like. The app finds what unites them, and more songs like them.</p></div></a>
 <a href="#swipe"><svg viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="320" height="220" fill="#d13b7c"/><g transform="rotate(-14 160 240)"><rect x="104" y="40" width="112" height="142" rx="12" fill="#7a1d49"/></g><g transform="rotate(12 160 240)"><rect x="104" y="36" width="112" height="146" rx="12" fill="#ffd166"/><circle cx="160" cy="98" r="34" fill="#ff8a5c"/><circle cx="160" cy="98" r="11" fill="#7a1d49"/><path d="M122 158h76" stroke="#7a1d49" stroke-width="8" stroke-linecap="round"/></g><path d="M38 100l28 28M66 100l-28 28" stroke="#ffe3ee" stroke-width="8" stroke-linecap="round"/><path d="M262 128l12 12 24-30" fill="none" stroke="#ffe3ee" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h2>Swipe</h2><p class="soft">Say yes or no to random songs. The app works out what you want and makes a playlist.</p></div></a>
-<a href="#characteristics"><svg viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="320" height="220" fill="#0f7d73"/><g stroke-linecap="round" stroke-width="10"><path d="M56 62h208M56 110h208M56 158h208" stroke="#0a4f49"/><path d="M56 62h136M56 110h52M56 158h176" stroke="#8ff5e2"/></g><circle cx="192" cy="62" r="17" fill="#ffd166"/><circle cx="108" cy="110" r="17" fill="#ff8a5c"/><circle cx="232" cy="158" r="17" fill="#e9e6ff"/></svg><div><h2>Choose characteristics</h2><p class="soft">Set the tempo, the year or the voice. You do not need any songs.</p></div></a>
+<a href="#characteristics"><svg viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="320" height="220" fill="#0f7d73"/><g stroke-linecap="round" stroke-width="10"><path d="M56 62h208M56 110h208M56 158h208" stroke="#0a4f49"/><path d="M56 62h136M56 110h52M56 158h176" stroke="#8ff5e2"/></g><circle cx="192" cy="62" r="17" fill="#ffd166"/><circle cx="108" cy="110" r="17" fill="#ff8a5c"/><circle cx="232" cy="158" r="17" fill="#e9e6ff"/></svg><div><h2>Choose characteristics</h2><p class="soft">Set the genre, the country, the tempo or the year. You do not need any songs.</p></div></a>
+<a href="#map"><svg viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="320" height="220" fill="#1d3f8f"/><path d="M64 34v146h200" fill="none" stroke="#a9c1ff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="104" cy="138" r="17" fill="#3ee0c5"/><circle cx="142" cy="116" r="10" fill="#3ee0c5"/><circle cx="112" cy="92" r="8" fill="#3ee0c5"/><circle cx="214" cy="70" r="21" fill="#ff8a5c"/><circle cx="176" cy="60" r="9" fill="#ff8a5c"/><circle cx="246" cy="104" r="11" fill="#ff8a5c"/><circle cx="198" cy="146" r="14" fill="#ffd166"/><circle cx="236" cy="152" r="8" fill="#ffd166"/></svg><div><h2>Explore the map</h2><p class="soft">Choose up to three characteristics. Every song has its place, and you can listen on the way.</p></div></a>
 </div></section>
 
 <style>
@@ -84,7 +85,7 @@ button{min-height:44px;border:0;background:none;cursor:pointer;border-radius:8px
 #inc{width:20px;height:20px;min-height:0;accent-color:var(--hot)}#learned{min-height:24px;color:var(--soft)}#learned.ok{color:var(--hot);font-weight:600}.yn{display:flex;gap:28px}.yn button{width:76px;height:76px;border-radius:50%;background:var(--up);display:grid;place-items:center}.yn svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.yn #no{color:#ff8a8a}.yn #yes{background:var(--hot);color:#06231e}
 </style>
 <section class="view" id="swipe" hidden>
-  <div id="s1"><h1 tabindex="-1" style="font-size:clamp(24px,3.4vw,36px)">Do you like this song?</h1><div class="row" id="from" role="group" aria-label="Where the songs come from" hidden><span class="soft">Songs from</span><button class="pill" data-from="">all music</button><button class="pill" data-from="list"><span>near your </span>playlist</button><button class="pill" data-from="wish"><span>your </span>characteristics</button></div><div id="deck"><div id="vid"></div><div id="meta"></div></div><div class="yn"><button id="no" aria-label="No"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button id="yes" aria-label="Yes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l5 5L19 7"/></svg></button></div>
+  <div id="s1"><h1 tabindex="-1" style="font-size:clamp(24px,3.4vw,36px)">Do you like this song?</h1><div class="row" id="from" role="group" aria-label="Where the songs come from" hidden><span class="soft">Songs from</span><button class="pill" data-from="">all music</button><button class="pill" data-from="list"><span>near your </span>playlist</button><button class="pill" data-from="wish"><span>your </span>characteristics</button><button class="pill" data-from="map"><span>near the point on the </span>map</button></div><div id="deck"><div id="vid"></div><div id="meta"></div></div><div class="yn"><button id="no" aria-label="No"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button id="yes" aria-label="Yes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l5 5L19 7"/></svg></button></div>
     <label class="row" id="autol" style="min-height:44px;color:var(--soft)" hidden><input type="checkbox" id="auto" checked> Play each song automatically</label><p id="learned" role="status"></p><div class="row" style="justify-content:center"><button class="pill" id="see">Make my playlist</button><button class="text" id="back1">Undo</button><button class="text" id="again">New search</button></div></div>
   <div id="s2" class="view" hidden><header class="hero" id="hero3"><div class="mosaic" id="mos3" aria-hidden="true"></div><div><p id="from3">From your answers</p><h1 id="head3" tabindex="-1">Your playlist</h1><p id="sub3"></p></div></header>
     <div class="box"><label class="row" style="min-height:44px;font-weight:600"><input type="checkbox" id="inc" checked> Include songs that I liked</label><ol class="tracks" id="tr3"></ol><div class="row" style="margin-top:10px"><button class="go" id="keep">Keep swiping</button><button class="pill" id="next3">Other new songs</button><button class="text" id="copy3">Copy this playlist</button><button class="pill" data-spot="3">Export to Spotify</button><button class="text" id="again3">New search</button></div></div></div>
@@ -97,6 +98,21 @@ button{min-height:44px;border:0;background:none;cursor:pointer;border-radius:8px
 <section class="view" id="characteristics" hidden><h1 tabindex="-1">Choose characteristics</h1><div class="row" id="ideas"></div>
   <div id="tcols"><div class="box"><div id="wishes"></div><div class="row"><button class="text" id="wmore" aria-expanded="false">More characteristics</button><button class="text" id="wclear">New search</button></div></div>
   <div class="box"><button class="go" id="swipe4" data-swipe="wish" style="margin-bottom:10px">Swipe songs like these</button><ol class="tracks" id="tr4"></ol><div class="row" style="margin-top:10px"><button class="pill" id="next4">Ten others</button></div></div></div></section>
+
+<style>
+#axes{gap:6px}#axes .pill{padding:0 14px;min-height:40px}#axes sup{font-size:11px;margin-left:5px;opacity:.75}@media(max-width:560px){#axes{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}#axes .pill{flex:none}}
+#plot{position:relative;background:var(--card);border-radius:12px;overflow:hidden}#cv{display:block;width:100%;height:min(66vh,640px);touch-action:none;cursor:crosshair}@media(max-width:560px){#cv{height:56vh}}
+#plot .tools{position:absolute;right:10px;top:10px;display:flex;gap:6px}#plot .tools button{background:#25282ee6;min-width:44px;padding:0 12px;font-weight:700;border-radius:99px}#plot .tools button:hover{background:#373c45}
+#tip{position:absolute;pointer-events:none;background:#0f1012f2;border-radius:10px;padding:8px 12px;max-width:260px;font-size:14px;line-height:1.3}#tip b{display:block}
+#paint{gap:6px}#paint .pill{min-height:36px;padding:0 12px;font-size:14px;display:inline-flex;align-items:center;gap:7px}#paint i{width:10px;height:10px;border-radius:50%;background:var(--c)}#paint select{width:auto;min-height:36px;padding:4px 12px;font-size:14px}
+#here{display:grid;gap:12px}#here .now{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;align-items:center}#here .now img,#here .now svg{width:72px;height:72px;border-radius:8px;object-fit:cover}#here .now b{font-size:20px;font-weight:800;line-height:1.15;display:block;overflow-wrap:anywhere}
+</style>
+<section class="view" id="map" hidden><h1 tabindex="-1">Explore the map</h1>
+  <div class="row" id="axes" role="group" aria-label="Characteristics of the map, three at most"></div>
+  <p class="soft" id="say" role="status"></p>
+  <div id="plot"><canvas id="cv" tabindex="0" role="img" aria-label="Map of the songs"></canvas><div class="tools"><button id="flat" hidden></button><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zall">All</button></div><div id="tip" hidden></div></div>
+  <div class="row" id="paint"></div>
+  <div class="box" id="here"></div></section>
 
 <style>
 #spot{background:var(--up);color:var(--ink);border:0;border-radius:16px;padding:20px;width:min(460px,calc(100vw - 24px));max-height:90vh;overflow:auto}#spot::backdrop{background:#000b}#spot p,#spot ol{margin:10px 0}#spot ol{padding-left:22px;list-style:decimal}#spot li{margin:6px 0}#spot textarea{width:100%;box-sizing:border-box;font:14px/1.5 inherit;font-family:inherit;background:var(--bg);color:var(--ink);border:0;border-radius:10px;padding:10px;resize:vertical}#spot a.go{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:99px;text-decoration:none}
@@ -112,7 +128,7 @@ footer{padding:8px 0 28px;color:var(--soft)}footer summary{font-weight:600;curso
   <section><h2>How it works</h2>
     <p>Each song has fourteen characteristics: a year, eleven values computed from its sound, and the genre and country of its artist. In the playlist mode, the page measures how alike the songs are in each one, and compares this with 4,000 random playlists of the same size.</p>
     <p>The more unusual the agreement, the more weight a characteristic receives. Sharing something rare counts more than sharing something common, and up to 30% of the songs may be intruders.</p>
-    <p>In the swipe mode, the first songs are random. After the first yes, about 70% are the best guess of the app and 30% are still random, half of them by well-known artists. From the playlist mode or the characteristics mode, you can also swipe only among the songs near your playlist or your choices. When at least 7 of the last 8 guesses are accepted, the playlist is ready. Only songs that can be heard are shown while swiping, but the playlist can contain any song. The 30-second clips and the covers of the albums come from Deezer. If Deezer does not have a song, a YouTube video can appear instead. Both services receive the request of your browser, under their own terms and privacy policies. In the characteristics mode, the page finds the songs nearest to the chosen values.</p>
+    <p>In the swipe mode, the first songs are random. After the first yes, about 70% are the best guess of the app and 30% are still random, half of them by well-known artists. From the playlist mode or the characteristics mode, you can also swipe only among the songs near your playlist or your choices. When at least 7 of the last 8 guesses are accepted, the playlist is ready. Only songs that can be heard are shown while swiping, but the playlist can contain any song. The 30-second clips and the covers of the albums come from Deezer. If Deezer does not have a song, a YouTube video can appear instead. Both services receive the request of your browser, under their own terms and privacy policies. In the characteristics mode, the page finds the songs nearest to the chosen values.</p><p>On the map, the distance along a line is the share of the catalogue between two songs, except for the tempo, which has a logarithmic scale. The key is a circle. Genre and country are planes when there is room: there, the order of the distances agrees with the original one with a rank correlation of 0.81 and 0.76, against 0.58 and 0.54 on a line.</p>
     <p>The songs that you gave are never recommended as new, but other songs by the same artists can appear. Each group of ten has one song per artist. The color of each cover comes from the sound of the song.</p>
     <p>There is no user profile. Each search uses only the songs, answers and values of that search, and everything is forgotten when you close the page.</p></section>
   <section><h2>How often the expected characteristic is the strongest</h2><div id="bars"></div><p>200 random lists of ten songs per case. The country, tempo, key and minor lists contain two intruders. Examples 1 to 5 were selected among random draws because the detection works for them.</p></section>
@@ -122,6 +138,7 @@ footer{padding:8px 0 28px;color:var(--soft)}footer summary{font-weight:600;curso
 
 <script src="engine.js"></script>
 <script src="deezer.js"></script>
+<script src="map.js"></script>
 <script>
 {
 const PRESETS=[
@@ -138,7 +155,7 @@ const KINDS=[
 ["hard rock and metal bands", ["Rammstein", "Corrosion of Conformity", "Blind Guardian", "Linkin Park", "Guns N' Roses", "Queens of the Stone Age", "Nine Inch Nails", "The Acacia Strain", "Rise Against", "Dropkick Murphys", "Dream Theater", "Epica", "Edguy", "Symphony X", "Savatage", "Billy Talent", "Millencolin", "The Bronx"]],
 ["electronic acts", ["Daft Punk", "The Prodigy", "Moby", "Depeche Mode", "Gorillaz", "Yello", "Apoptygma Berzerk", "Blutengel", "Diary of Dreams", "Girl Talk", "Portishead", "Arms and Sleepers"]]
 ];
-const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),VIEWS=['home','playlist','swipe','characteristics'];
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),VIEWS=['home','playlist','swipe','characteristics','map'];
 const EQ=FACETS.map(()=>1/NF),I=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`,PLAY=I('M8 5l11 7-11 7z'),ADD=I('M12 5v14M5 12h14'),DEL=I('M6 6l12 12M18 6L6 18');
 let E,byKey,byPair,view='home';
 let st={list:[],how:'',name:'',mode:'found',mine:null},past=[],hyp,sim,tab='rec',all=false,ev=false,panel=false,page=0,shown=[];
@@ -180,7 +197,7 @@ function route(focus){
   document.querySelectorAll('#bar a').forEach(a=>a.hash.slice(1)===view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   $('bar').className=view==='home'?'home':'';$('toast').hidden=true;
   if(view!=='swipe'||sw.step!==1)silence(); // never play in the background
-  if(!E)return;if(view==='playlist')showList();if(view==='swipe')showSwipe();if(view==='characteristics')showWish();
+  if(!E)return;if(view==='playlist')showList();if(view==='swipe')showSwipe();if(view==='characteristics')showWish();if(view==='map')showMap();else mapOff();
   if(focus){scrollTo(0,0);[...$(view).querySelectorAll('h1')].find(x=>x.offsetParent)?.focus({preventScroll:true})}
 }
 addEventListener('hashchange',()=>route(true));
@@ -271,10 +288,11 @@ async function look(i){ // the clip of a song, or null. Two failures in a row: g
 /* Swiping can start from another mode. Then the songs come from the part of the catalogue nearest to the playlist, with its weights, or to the chosen characteristics.
    The answers decide within this part. Songs that were shown or cannot be heard leave it, and the next nearest ones enter. */
 const NEAR=600;let area=null;
-const can={list:()=>st.list.length>0&&!!sim,wish:()=>{const T=target();if(!Object.keys(T).length)return false;if(T[GENRE]==null&&T[COUNTRY]==null)return true;let n=0;for(let i=0;i<E.songs.length&&n<20;i++)if(E.fits(i,T))n++;return n>19}};
+const can={map:()=>mp.sel!=null&&!!chart().ok[mp.sel],list:()=>st.list.length>0&&!!sim,wish:()=>{const T=target();if(!Object.keys(T).length)return false;if(T[GENRE]==null&&T[COUNTRY]==null)return true;let n=0;for(let i=0;i<E.songs.length&&n<20;i++)if(E.fits(i,T))n++;return n>19}};
 const origin=()=>sw.from&&can[sw.from]()?sw.from:'';
 function near(){
-  const o=origin();if(!o)return null;const T=target(),W=o==='list'?weights():null,key=JSON.stringify(o==='list'?[st.list,W]:T);if(area?.key===key)return area;
+  const o=origin();if(!o)return null;const T=target(),W=o==='list'?weights():null,key=JSON.stringify(o==='list'?[st.list,W]:o==='map'?[mp.F,mp.flat,mp.sel]:T);if(area?.key===key)return area;
+  if(o==='map')return area={key,K:NEAR,R:ML.nearest(chart(),mp.sel,8000)};
   const s=o==='list'?E.scores(sim,W):E.wish(T),not=new Set(o==='list'?st.list:[]),hard=o==='wish'&&(T[GENRE]!=null||T[COUNTRY]!=null),n=Object.keys(T).length;let K=NEAR;if(o==='wish'){K=0;for(const x of s)if(x>=-n)K++;K=Math.max(200,Math.min(hard?8000:1500,K))} // about one step from each wish
   return area={key,K,R:Array.from(s,(_,i)=>i).filter(i=>!not.has(i)&&(!hard||E.fits(i,T))).sort((a,b)=>s[b]-s[a]).slice(0,8000)};
 }
@@ -325,20 +343,21 @@ async function go(ready){ // the next card. ready: a search that began while the
 function likes(){return sw.log.length<15||!model?[]:model.facets.map((f,k)=>[f.score,k]).filter(([,k])=>model.facets[k].relevant&&k!==SOUND).sort((a,b)=>b[0]-a[0]).slice(0,2).map(([,k])=>model.facets[k].label)}
 function card(){
   const s=E.songs[sw.now],c=found.get(sw.now),d=$('deck'),n=sw.log.length,ok=E.understood(sw.log);$('meta').innerHTML=`<div><b>${esc(s.title)}</b><span class="soft">${esc(s.artist)}</span><small class="soft">${esc(facts(sw.now))}</small></div>${heard(sw.now)?'<button class="pill" id="play" style="min-width:104px;justify-content:center">Play</button>':''}${c?'<div id="line"><i id="prog"></i></div>':''}<div class="links"><a href="${tube(s)}" target="_blank" rel="noopener" draggable="false">Full song on YouTube</a>${c&&/^https:\/\/www\.deezer\.com\//.test(c.page)?`<a href="${esc(c.page)}" target="_blank" rel="noopener" draggable="false">Clip from Deezer</a>`:''}</div>`;media(sw.now);d.style.transform='';d.style.opacity=1;turn++;prepare();
-  $('learned').textContent=ok?'The app has an idea of what you want. Your playlist is ready.':!n?(mode==='film'?'Drag the title right for yes, left for no. Or use the buttons.':'Swipe right for yes, left for no.'):!sw.yes.length?(origin()==='list'?'Songs like your playlist, until you find one that you like.':origin()==='wish'?'Songs with your characteristics, until you find one that you like.':'Random songs, until you find one that you like.'):`Learning from ${count(n,'answer')}.`;$('learned').className=ok?'ok':'';
+  $('learned').textContent=ok?'The app has an idea of what you want. Your playlist is ready.':!n?(mode==='film'?'Drag the title right for yes, left for no. Or use the buttons.':'Swipe right for yes, left for no.'):!sw.yes.length?(origin()==='list'?'Songs like your playlist, until you find one that you like.':origin()==='wish'?'Songs with your characteristics, until you find one that you like.':origin()==='map'?'Songs near your point on the map, until you find one that you like.':'Random songs, until you find one that you like.'):`Learning from ${count(n,'answer')}.`;$('learned').className=ok?'ok':'';
   $('see').disabled=sw.yes.length<3;$('see').className=ok?'go':'pill';$('see').title=sw.yes.length<3?'Say yes to three songs first':'';$('back1').disabled=!n&&!before;$('again').disabled=!n;
 }
 const SIZE=20,MAXLIKED=8;
 function results(){ // up to eight liked songs, spread among the new ones
   if(!model)think();const old=sw.inc?[...sw.yes].sort((a,b)=>model.scores[b]-model.scores[a]).slice(0,MAXLIKED):[],need=SIZE-old.length,F=field(sw.yes,sw.no),S=F&&new Set(F),L=E.best(S?model.scores.map((x,i)=>S.has(i)?x:-Infinity):model.scores,usedNow(),80).filter(i=>!S||S.has(i));if((page3+1)*need>L.length)page3=0;
   const fresh=L.slice(page3*need,(page3+1)*need),step=old.length?SIZE/old.length:0;mine3=[];let a=0,b=0;for(let k=0;k<SIZE;k++)mine3.push(old.length&&a<old.length&&k>=Math.floor(a*step)?old[a++]:b<fresh.length?fresh[b++]:old[a++]);mine3=mine3.filter(i=>i!=null);
-  const l=likes(),O=new Set(old);$('from3').textContent=origin()==='list'?'From your answers, near your playlist':origin()==='wish'?'From your answers and your characteristics':'From your answers';$('sub3').textContent=`${count(mine3.length,'song')}: ${old.length?`${fresh.length} new and ${old.length} that you liked`:'all new'}.${l.length?` Perhaps you like: ${join(l)}.`:''}`;
+  const l=likes(),O=new Set(old);$('from3').textContent=origin()==='list'?'From your answers, near your playlist':origin()==='wish'?'From your answers and your characteristics':origin()==='map'?'From your answers, near your point on the map':'From your answers';$('sub3').textContent=`${count(mine3.length,'song')}: ${old.length?`${fresh.length} new and ${old.length} that you liked`:'all new'}.${l.length?` Perhaps you like: ${join(l)}.`:''}`;
   $('mos3').innerHTML=mine3.slice(0,4).map(i=>cover(i,88)).join('');$('hero3').style.setProperty('--a',`hsl(${hue(mine3[0])|0} 38% 34%)`);$('inc').checked=sw.inc;
   $('tr3').innerHTML=mine3.map(i=>track(i,(O.has(i)?'you liked it · ':'')+facts(i))).join('');
 }
-function showFrom(){const o=origin();$('from').hidden=!can.list()&&!can.wish();document.querySelectorAll('[data-from]').forEach(b=>{const k=b.dataset.from;b.hidden=!!k&&!can[k]();b.setAttribute('aria-pressed',k===o)})}
+function showFrom(){const o=origin();$('from').hidden=!can.list()&&!can.wish()&&!can.map();document.querySelectorAll('[data-from]').forEach(b=>{const k=b.dataset.from;b.hidden=!!k&&!can[k]();b.setAttribute('aria-pressed',k===o)})}
 function fresh(from){silence();turn++;if(sw.log.length)before=sw;sw={yes:[],no:[],log:[],now:null,guided:false,step:1,inc:true,from};model=null} // the earlier search returns with Undo
-document.querySelectorAll('[data-swipe]').forEach(b=>b.onclick=()=>{const k=b.dataset.swipe,old=sw.log.length>0;fresh(k);if(old)toast('New search. Undo brings the earlier one back.');const t=$('toast').textContent;location.hash='#swipe';if(old)setTimeout(()=>toast(t),60)});
+document.querySelectorAll('[data-swipe]').forEach(b=>b.onclick=()=>toSwipe(b.dataset.swipe));
+function toSwipe(k){const old=sw.log.length>0;fresh(k);if(old)toast('New search. Undo brings the earlier one back.');const t=$('toast').textContent;location.hash='#swipe';if(old)setTimeout(()=>toast(t),60)}
 document.querySelectorAll('[data-from]').forEach(b=>b.onclick=()=>{if(b.dataset.from===origin())return;silence();sw.from=b.dataset.from;sw.now=null;showFrom();go()}); // the answers stay
 function showSwipe(){showFrom();$('s1').hidden=sw.step!==1;$('s2').hidden=sw.step!==2;if(sw.step===1){if(sw.now==null)go();else{if(!model)think();if(heard(sw.now)||found.has(sw.now)||!deezer){busy=false;card()}else{const i=sw.now,t=++turn;look(i).then(()=>{if(turn===t&&sw.now===i&&view==='swipe'&&sw.step===1){busy=false;card()}})}}}else results();save()}
 let busy=false;
@@ -382,23 +401,57 @@ $('wishes').oninput=e=>{const k=e.target.id.slice(2);if(!E||!k)return;if(e.targe
 $('wishes').onclick=e=>{const b=e.target.closest('button');if(!b||!E)return;if(b.dataset.c)delete wi[b.dataset.c];else if(b.dataset.o==='genre'){wi.genre=(wi.genre||0)^bit(GO[b.dataset.v]);if(!wi.genre)delete wi.genre}else if(wi[b.dataset.o]===+b.dataset.v)delete wi[b.dataset.o];else wi[b.dataset.o]=+b.dataset.v;page4=0;showWish()};
 $('ideas').onclick=e=>{const k=e.target.dataset.i;if(k!=null&&E){wi={...IDEAS[k][1]};if(wi.genre)wi.genre=wi.genre.reduce((a,n)=>a|bit(n),0);page4=0;showWish()}};$('wmore').onclick=()=>{wall=!wall;if(E)showWish()};$('wclear').onclick=()=>{wi={};page4=0;showWish()};$('next4').onclick=()=>{page4++;showWish()};
 
+/* ---------- 4. map ---------- */
+let ML=null,MV=null,mp={F:[5,4],flat:false,G:['metal','jazz','hip-hop'],sel:null},ml=null,mlk='';const ma=new Audio();
+const AX=[12,0,8,4,5,3,6,7,1,2,13,9,10,11],mapKnob=()=>{const b=$('mplay');if(b)b.textContent=ma.paused?'Play':'Pause'};ma.onplay=ma.onpause=ma.onended=mapKnob;
+function mapOff(){ma.pause()}
+function chart(){const k=mp.F+'|'+mp.flat;if(k!==mlk||!ml){ml=ML.layout(mp.F,mp.flat);mlk=k}return ml}
+const SAY={line:'One characteristic is a line. The height only separates the songs.',plane:f=>f===KEY?'Keys form a circle: neighbours differ by one note.':f===SOUND?'The sound has 13 numbers. The map shows its two main directions.':f===GENRE?'Similar genres are near. A song with a second genre lies on its side.':'Each country is a disc near its place on the globe. The size is the number of songs.',flat:'Each characteristic is one direction, and the songs are in order along it.',polar:'The key is the angle, because keys form a circle. The other characteristic is the distance from the centre.',tower:'The floor is a plane, and the other characteristic is the height. Drag to turn.',cylinder:'The key is the angle. Drag to turn.',box:'Three characteristics are a space. Drag to turn.'};
+function showMap(){
+  if(!MV)MV=mapView($('cv'),E,{hover:(i,x,y)=>{const t=$('tip');t.hidden=!(i>=0);if(i>=0){t.innerHTML=`<b>${esc(E.songs[i].title)}</b>${esc(E.songs[i].artist)}<br><span class="soft">${esc(facts(i))}</span>`;const w=$('plot').clientWidth;t.style.left=Math.max(6,Math.min(x+16,w-t.offsetWidth-6))+'px';t.style.top=(y>120?y-t.offsetHeight-14:y+18)+'px'}},pick:i=>choose(i)});
+  const o=chart(),F=mp.F,bent=F.some(f=>ML.shape(f)==='plane');MV.show(o);
+  $('axes').innerHTML=AX.map(f=>{const k=F.indexOf(f);return `<button class="pill" data-ax="${f}" aria-pressed="${k>=0}"${k<0&&F.length>2?' disabled title="Three at most. Remove one first."':''}>${FACETS[f].name[0].toUpperCase()+FACETS[f].name.slice(1)}${k>=0&&F.length>1?`<sup>${k+1}</sup>`:''}</button>`}).join('');
+  const line=F.filter(f=>ML.shape(f)==='plane'&&!(F.length===1||o.kind==='tower')).map(f=>FACETS[f].name);
+  $('say').textContent=[typeof SAY[o.kind]==='function'?SAY[o.kind](F[0]):SAY[o.kind],line.length?`On a line, ${join(line)} ${line.length>1?'keep':'keeps'} only a part of the similarities.`:'',o.n<E.songs.length?`${o.n.toLocaleString('en')} of ${E.songs.length.toLocaleString('en')} songs have ${F.length>1?'these values':'this value'}.`:`${o.n.toLocaleString('en')} songs.`].filter(Boolean).join(' ');
+  $('flat').hidden=!(F.length===2&&bent&&!F.includes(KEY)&&F.some(f=>ML.shape(f)==='line'));$('flat').textContent=mp.flat?'3D':'2D';$('flat').title=mp.flat?'Show in space':'Show flat';
+  $('cv').setAttribute('aria-label',`Map of ${o.n} songs by ${join(F.map(f=>FACETS[f].name))}. Arrow keys move, plus and minus zoom, Enter chooses the song in the middle. The nearest songs are listed below.`);
+  paint();here(false);save();
+}
+function paint(){
+  const own=[...new Set([...st.list,...sw.yes])];MV.marks(mp.G.map(n=>E.genres.indexOf(n)),own);
+  $('paint').innerHTML='<span class="soft">Colors</span>'+mp.G.map((n,k)=>`<button class="pill" data-un="${esc(n)}" aria-label="Remove the color of ${esc(n)}"><i style="--c:${MV.COLORS[k]}"></i>${esc(n)} ×</button>`).join('')+(mp.G.length<3?`<select id="addg" aria-label="Color a genre"><option value="">Add a genre</option>${GO.filter(n=>!mp.G.includes(n)).map(n=>`<option>${esc(n)}</option>`).join('')}</select>`:'')+(own.length?`<span class="soft">White rings: ${count(own.length,'song')} of your playlist and your swipes</span>`:'');
+}
+function choose(i,go){mp.sel=i;MV.select(i,go);here(true);save()}
+async function here(play){
+  const i=mp.sel,o=chart(),B=$('here');if(i==null||!o.ok[i]){MV.select(-1);if(i==null)B.innerHTML='<p class="soft">Select a point to listen to the song and to see its neighbours. Zoom with two fingers, the wheel or the buttons.</p>';else{B.innerHTML=`<p class="soft">${esc(E.songs[i].title)} has no value for these characteristics.</p>`}ma.pause();return}
+  MV.select(i);const s=E.songs[i],near=[],seen=new Set([s.key]);for(const j of ML.nearest(o,i,400)){if(near.length===8)break;if(!seen.has(E.songs[j].key)){seen.add(E.songs[j].key);near.push(j)}}
+  B.innerHTML=`<div class="now"><div id="mcov">${cover(i,72)}</div><div><b>${esc(s.title)}</b><span class="soft">${esc(s.artist)} · ${esc(facts(i))}</span></div></div><div class="row"><button class="go" id="mplay">Play</button><button class="pill" data-swipe-map>Swipe songs near it</button><button class="text" data-add="${i}">Add to your playlist</button><a class="soft" href="${tube(s)}" target="_blank" rel="noopener">YouTube</a></div><h2>Nearest on this map</h2><ol class="tracks">${near.map(j=>track(j,facts(j)).replace('<li class="">',`<li data-go="${j}" style="cursor:pointer">`)).join('')}</ol>`;
+  const c=await look(i);if(mp.sel!==i)return;const b=$('mplay');if(!c){ma.pause();if(b){b.disabled=true;b.textContent='No sound'}return}
+  if(/^https:/.test(c.img)){const im=new Image();im.alt='';im.onload=()=>{if(mp.sel===i&&$('mcov'))$('mcov').replaceChildren(im)};im.src=c.img}
+  if(ma.dataset.i!==String(i)||play){ma.src=c.url;ma.dataset.i=i;if(play&&auto&&view==='map')ma.play().catch(mapKnob)}mapKnob();
+}
+$('axes').onclick=e=>{const b=e.target.closest('[data-ax]');if(!b)return;const f=+b.dataset.ax,k=mp.F.indexOf(f);if(k>=0){if(mp.F.length>1)mp.F.splice(k,1);else return toast('A map needs one characteristic')}else if(mp.F.length<3)mp.F.push(f);const x=$('axes').scrollLeft;showMap();$('axes').scrollLeft=x;$('axes').querySelector(`[data-ax="${f}"]`).focus({preventScroll:true})};
+$('paint').onclick=e=>{const b=e.target.closest('[data-un]');if(b){mp.G=mp.G.filter(n=>n!==b.dataset.un);paint();save()}};$('paint').onchange=e=>{if(e.target.value){mp.G.push(e.target.value);paint();save()}};
+$('here').onclick=e=>{const b=e.target.closest('button,a,[data-go]');if(!b||b.tagName==='A')return;if(b.id==='mplay')ma.paused?ma.play().catch(mapKnob):ma.pause();else if(b.dataset.add!=null){setList([...st.list.filter(j=>j!=b.dataset.add),+b.dataset.add],'','own');paint();toast('Added to the playlist')}else if('swipeMap'in b.dataset){toSwipe('map')}else if(b.dataset.go!=null)choose(+b.dataset.go,true)};
+$('zin').onclick=()=>MV.zoom(1.7);$('zout').onclick=()=>MV.zoom(1/1.7);$('zall').onclick=()=>MV.home();$('flat').onclick=()=>{mp.flat=!mp.flat;showMap()};
+
 /* ---------- memory and start ---------- */
 const id=i=>i==null?null:E.songs[i].id,ix=a=>(Array.isArray(a)?a:[]).map(x=>E.byId.get(x)).filter(i=>i!=null);
-const plain=()=>({ids:st.list.map(id),how:st.how,name:st.name,mode:st.mode,mine:st.mine,txt:$('txt').value,tab,panel,auto,wi,sw:{yes:sw.yes.map(id),no:sw.no.map(id),log:sw.log.map(l=>[id(l[0]),l[1],l[2]]),now:id(sw.now),guided:sw.guided,step:sw.step,inc:sw.inc,from:sw.from}});
+const plain=()=>({ids:st.list.map(id),how:st.how,name:st.name,mode:st.mode,mine:st.mine,txt:$('txt').value,tab,panel,auto,wi,map:{F:mp.F,flat:mp.flat,G:mp.G,sel:id(mp.sel)},sw:{yes:sw.yes.map(id),no:sw.no.map(id),log:sw.log.map(l=>[id(l[0]),l[1],l[2]]),now:id(sw.now),guided:sw.guided,step:sw.step,inc:sw.inc,from:sw.from}});
 function save(){if(E)try{sessionStorage.setItem('unite-songs-5',JSON.stringify(plain()))}catch{}}
 async function start(hot){
   route();const lead=document.querySelector('#home>div p'),keep=lead.textContent;
   try{
-    const rnd=fetch('random.json').then(r=>r.json()),lab=fetch('labels.json').then(r=>r.json()),r=await fetch('songs.json');if(!r.ok)throw 0;
+    const rnd=fetch('random.json').then(r=>r.json()),lab=fetch('labels.json').then(r=>r.json()),lay=fetch('map.json').then(r=>r.json()),r=await fetch('songs.json');if(!r.ok)throw 0;
     const rd=r.body.getReader(),parts=[];let n=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;lead.textContent=`Loading the songs: ${(n/1e6).toFixed(1)} of 5.4 MB`}
-    E=makeEngine(JSON.parse(await new Blob(parts).text()),await rnd,await lab);wishes();
+    E=makeEngine(JSON.parse(await new Blob(parts).text()),await rnd,await lab);const LB=await lab;ML=makeMap(E,await lay,LB.main);wishes();
   }catch{lead.textContent='The songs did not load. Reload the page. A local copy needs a web server.';toast(lead.textContent);return}
   lead.textContent=keep;byKey=new Map();byPair=new Map();E.songs.forEach((s,i)=>{s.t=norm(s.title);if(!byKey.has(s.key))byKey.set(s.key,[]);byKey.get(s.key).push(i);const k=clean(s.artist)+'|'+clean(s.title);if(!byPair.has(k))byPair.set(k,i)});
   try{for(const k of ['unite-songs','unite-songs-2','unite-songs-3','unite-songs-4'])localStorage.removeItem(k)}catch{} // earlier versions kept answers
   known=FAMOUS.flatMap(n=>byKey.get(norm(n))||[]);
   let s=hot&&hot.ids?hot:null;if(!s)try{s=JSON.parse(sessionStorage.getItem('unite-songs-5'))}catch{}
-  if(s){const ok=s.mine&&s.mine.length===NF;st={list:ix(s.ids),how:s.how||'',name:s.name||'own',mode:s.mode==='mine'&&!ok?'found':s.mode||'found',mine:ok?s.mine:null};tab=s.tab==='own'?'own':'rec';panel=!!s.panel;if(s.txt&&!$('txt').value)$('txt').value=s.txt;if(s.wi)wi=s.wi;auto=s.auto!==false;$('auto').checked=auto;
-    if(s.sw){const y=ix(s.sw.yes);sw={yes:y,no:ix(s.sw.no),log:(s.sw.log||[]).map(l=>[E.byId.get(l[0]),l[1],l[2]]).filter(l=>l[0]!=null),now:E.byId.get(s.sw.now)??null,guided:!!s.sw.guided,step:y.length>2&&s.sw.step===2?2:1,inc:s.sw.inc!==false,from:['list','wish'].includes(s.sw.from)?s.sw.from:''}}}
+  if(s){const ok=s.mine&&s.mine.length===NF;st={list:ix(s.ids),how:s.how||'',name:s.name||'own',mode:s.mode==='mine'&&!ok?'found':s.mode||'found',mine:ok?s.mine:null};tab=s.tab==='own'?'own':'rec';panel=!!s.panel;if(s.txt&&!$('txt').value)$('txt').value=s.txt;if(s.wi)wi=s.wi;if(s.map?.F?.length&&s.map.F.every(f=>f>=0&&f<NF))mp={F:s.map.F.slice(0,3),flat:!!s.map.flat,G:(s.map.G||[]).filter(n=>GO.includes(n)).slice(0,3),sel:E.byId.get(s.map.sel)??null};auto=s.auto!==false;$('auto').checked=auto;
+    if(s.sw){const y=ix(s.sw.yes);sw={yes:y,no:ix(s.sw.no),log:(s.sw.log||[]).map(l=>[E.byId.get(l[0]),l[1],l[2]]).filter(l=>l[0]!=null),now:E.byId.get(s.sw.now)??null,guided:!!s.sw.guided,step:y.length>2&&s.sw.step===2?2:1,inc:s.sw.inc!==false,from:['list','wish','map'].includes(s.sw.from)?s.sw.from:''}}}
   await loadClips();
   analyse();route();window.claude?.hot?.snapshot?.(plain);
 }

@@ -1,12 +1,13 @@
 # What unites your songs?
 
-A web page to discover music that you do not know yet, among 50,163 songs. It offers three ways to search:
+A web page to discover music that you do not know yet, among 50,163 songs. It offers four ways to search:
 
 1. **Playlist:** paste songs that you like. The page finds what unites them and recommends similar songs.
 2. **Swipe:** say yes or no to songs, which are random at first. The page works out what you want and makes a playlist.
 3. **Characteristics:** choose the genre, the country, the tempo, the year, the voice and other values.
+4. **Map:** choose one, two or three characteristics. Each one is a direction of the map, and every song is a point that can be played.
 
-The swipe mode can start from the other two. It then shows only songs near the playlist, or songs with the chosen characteristics.
+The swipe mode can start from the other three. It then shows only songs near the playlist, songs with the chosen characteristics, or songs near a point of the map.
 
 **Export to Spotify** copies a playlist as "artist - title" lines and opens [Tune My Music](https://www.tunemymusic.com), a separate service that makes the playlist in Spotify.
 
@@ -57,6 +58,7 @@ A free account needs a public repository for GitHub Pages, so everybody can see 
 | `songs.json` | 50,163 songs: id, title, artist, year, voice, female voice, acoustic, electronic, aggressive, danceable, relaxed, tempo, key, mode, timbre |
 | `deezer.js` | Finds the clip of a song on Deezer |
 | `lengths.json` | The length of each song in seconds, in the order of `songs.json` |
+| `map.js`, `map.json` | The map: its geometry, its drawing, and the places of the genres and countries |
 | `labels.json` | Genres and country of the artist of each song, and the distances between genres and between countries |
 | `random.json` | Results of 4,000 random playlists of each size, computed in advance |
 | `deck.json` | 800 songs for which the script looks for a video, in order of use |
