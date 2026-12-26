@@ -6,6 +6,8 @@ A web page to discover music that you do not know yet, among 50,163 songs. It of
 2. **Swipe:** say yes or no to songs, which are random at first. The page works out what you want and makes a playlist.
 3. **Characteristics:** choose the tempo, the year, the voice and other values.
 
+The swipe mode can start from the other two. It then shows only songs near the playlist, or songs with the chosen characteristics.
+
 **Export to Spotify** copies a playlist as "artist - title" lines and opens [Tune My Music](https://www.tunemymusic.com), a separate service that makes the playlist in Spotify.
 
 The page needs no server and keeps no user data. All the computation happens in the browser.

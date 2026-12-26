@@ -186,11 +186,11 @@ function makeEngine(rows, ready = {}) { // ready: random lists computed in advan
     return { facets, weights, scores: s };
   }
   /* The next song to show. log: [song, answer, guided] for each answer so far; known: songs by well-known artists, which are quick to answer.
-     only: if given, the songs that can be shown, for example those with a video. The recommendations are never limited to them.
+     only: if given, the songs that can be shown, for example those near a playlist. Then known must be a part of only.
      Before the first yes, the songs are random and unlike those refused. Then about 70% are the best guess and 30% are random. */
   function next(yes, no, log, rnd, known, model, only, skip = []) { // skip: songs that cannot be heard
     const seen = new Set([...yes, ...no, ...skip]), near = new Set(log.slice(-6).map(l => songs[l[0]].key));
-    const any = () => { let i, k = 0; do i = only ? only[Math.floor(rnd() * only.length)] : known.length && rnd() < .5 ? known[Math.floor(rnd() * known.length)] : Math.floor(rnd() * N); while ((seen.has(i) || near.has(songs[i].key)) && k++ < 500); return i; };
+    const any = () => { let i, k = 0; do i = known.length && rnd() < .5 ? known[Math.floor(rnd() * known.length)] : only ? only[Math.floor(rnd() * only.length)] : Math.floor(rnd() * N); while ((seen.has(i) || near.has(songs[i].key)) && k++ < 500); return i; };
     if (!yes.length) {
       if (!no.length) return { song: any(), guided: false };
       const t = scores(similarities(no), FACETS.map(() => 1 / NF)); let b = any(); for (let k = 0; k < 12; k++) { const i = any(); if (t[i] < t[b]) b = i; } return { song: b, guided: false };
