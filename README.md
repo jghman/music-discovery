@@ -2,10 +2,13 @@
 
 A web page to discover music that you do not know yet, among 50,163 songs. It offers four ways to search:
 
-1. **Playlist:** paste songs that you like. The page finds what unites them and recommends similar songs.
-2. **Swipe:** say yes or no to songs, which are random at first. The page works out what you want and makes a playlist.
-3. **Characteristics:** choose the genre, the country, the tempo, the year, the voice and other values.
-4. **Map:** choose one, two or three characteristics. Each one is a direction of the map, and every song is a point that can be played.
+1. **Swipe:** say yes or no to songs, which are random at first. The page works out what you want and makes a playlist.
+2. **Map:** choose one, two or three characteristics. Each one is a direction of the map, and every song is a point that can be played.
+
+Two smaller entries complete them:
+
+3. **Playlist:** paste songs that you like. The page finds what unites them and recommends similar songs.
+4. **Characteristics:** choose the genre, the country, the tempo, the year, the voice and other values.
 
 The swipe mode can start from the other three. It then shows only songs near the playlist, songs with the chosen characteristics, or songs near a point of the map.
 
