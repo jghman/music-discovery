@@ -2,8 +2,8 @@
 
 A web page to discover music that you do not know yet, among 50,163 songs. It offers four ways to search:
 
-1. **Swipe:** say yes or no to songs, which are random at first. The page works out what you want and makes a playlist.
-2. **Map:** choose one, two or three characteristics. Each one is a direction of the map, and every song is a point that can be played. A sidebar filters by any characteristic. A playlist can be shown on the map, and the swipe mode can show its way on it.
+1. **Swipe:** say yes or no to songs, which are random at first. The page discovers which characteristics matter to you, shows them, and makes a playlist.
+2. **Map:** choose one, two or three characteristics. Each one is a direction of the map, and every song is a point that can be played. A sidebar filters by any characteristic. A playlist can be shown on the map, and the swipe mode can show its way on it. Then the directions of the map lead the search: the app tries all the regions, and stays where the answers are yes.
 
 Two smaller entries complete them:
 
@@ -57,10 +57,11 @@ A free account needs a public repository for GitHub Pages, so everybody can see 
 | File | Content |
 | --- | --- |
 | `index.html` | The page |
-| `engine.js` | The method: distances, detection, recommendations and learning |
+| `engine.js` | The method: distances, detection, and recommendations |
 | `songs.json` | 50,163 songs: id, title, artist, year, voice, female voice, acoustic, electronic, aggressive, danceable, relaxed, tempo, key, mode, timbre |
 | `deezer.js` | Finds the clip of a song on Deezer |
 | `lengths.json` | The length of each song in seconds, in the order of `songs.json` |
+| `taste.js` | Discovers from the answers which characteristics matter, and chooses the next song |
 | `map.js`, `map.json` | The map: its geometry, its drawing, and the places of the genres and countries |
 | `labels.json` | Genres and country of the artist of each song, and the distances between genres and between countries |
 | `random.json` | Results of 4,000 random playlists of each size, computed in advance |

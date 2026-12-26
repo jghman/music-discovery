@@ -86,7 +86,8 @@ function makeMap(E, L, main) {
   }
   const between = (o, i, j) => Math.hypot(o.P[i * 3] - o.P[j * 3], o.kind === 'line' ? 0 : o.P[i * 3 + 1] - o.P[j * 3 + 1], o.P[i * 3 + 2] - o.P[j * 3 + 2]);
   function nearest(o, i, k, on) { const I = []; for (let j = 0; j < N; j++) if (o.ok[j] && j !== i && (!on || on[j])) I.push(j); const d = new Float32Array(N); for (const j of I) d[j] = between(o, i, j); return I.sort((a, b) => d[a] - d[b]).slice(0, k); }
-  return { layout, nearest, shape, line };
+  const gap = (o, i, j) => { const x = o.P[i * 3] - o.P[j * 3], y = o.kind === 'line' ? 0 : o.P[i * 3 + 1] - o.P[j * 3 + 1]; return x * x + y * y; }; // squared distance on a flat map
+  return { layout, nearest, shape, line, gap };
 }
 
 /* Drawing and gestures. canvas: where to draw. cb: { hover(i, x, y), pick(i) }. */

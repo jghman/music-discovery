@@ -236,6 +236,6 @@ function makeEngine(rows, ready = {}, labels = null) { // ready: random lists co
     for (let i = 0; i < N; i++) s[i] -= i * 7919 % 10007 / 1e6; // equal songs in a mixed order, not album by album
     return s;
   }
-  return { songs, byId, genres, countries, mask, ofGenre, fits, best, learn, next, understood, wish, rankOf, code, pool, sound, random, randomList, detect, similarities, scores, randomDistances, recommend, label };
+  return { songs, byId, genres, countries, mask, ofGenre, fits, codeD, anyGenre, best, learn, next, understood, wish, rankOf, code, pool, sound, random, randomList, detect, similarities, scores, randomDistances, recommend, label };
 }
 if (typeof module !== 'undefined') module.exports = { makeEngine, FACETS, NF, norm, SOUND, GENRE, COUNTRY, BINS, LOW, HIGH };
