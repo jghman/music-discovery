@@ -3,7 +3,7 @@
    Its evidence is how well it predicts each answer from the other answers (leave one out). More characteristics need more evidence.
    All the good hypotheses are kept, with their probabilities, and they decide together. Two liked regions can be far apart: nothing is averaged between them. */
 function makeTaste(E) {
-  const N = E.songs.length, F = [...Array(NF).keys()], WIDTHS = [1.5, 5, 15], PRICE = 2.2, HINT = .3, BASE = .35;
+  const N = E.songs.length, F = [...Array(NF).keys()], WIDTHS = [1.5, 5, 15], PRICE = 2.2, BASE = .35;
   // Distance of two values of a characteristic. On a line it is the share of the catalogue between them. The square is divided by its mean over random pairs.
   const raw = (f, a, b) => f === TEMPO || f === KEY || f >= GENRE ? E.codeD(f, a, b) : Math.abs(E.rankOf[f][a] - E.rankOf[f][b]);
   const tone = (i, j) => { let t = 0; for (let k = 0, a = i * DIM, b = j * DIM; k < DIM; k++) { const d = E.sound[a + k] - E.sound[b + k]; t += d * d; } return t; };
@@ -14,12 +14,12 @@ function makeTaste(E) {
     const k = f * N + j; let r = rows.get(k); if (!r) { r = new Float32Array(2102).fill(1); const c = E.code[f][j]; if (c >= 0) for (const v of used[f]) r[v] = raw(f, v, c) ** 2 / unit[f]; if (rows.size > 4000) rows.clear(); rows.set(k, r); } return r;
   }
 
-  /* hint: characteristics that the listener chose, for example the directions of an open map. They need less evidence. */
-  function learn(yes, no, hint = []) {
+  // Only the answers count here. The directions of an open map get no advantage: the listener may look at a characteristic that does not matter to them.
+  function learn(yes, no) {
     const A = [...yes, ...no], n = A.length, y = A.map((_, k) => k < yes.length ? 1 : 0), b = (yes.length + 1) / (n + 2), D = F.map(f => { const m = new Float32Array(n * n); for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) m[i * n + j] = m[j * n + i] = far(f, A[i], A[j]); return m; });
-    const own = y.map(v => (yes.length - v + 1) / (n + 1)), log = (p, v) => Math.log(.04 + .92 * (v ? p : 1 - p)), price = f => hint.includes(f) ? HINT : PRICE;
+    const own = y.map(v => (yes.length - v + 1) / (n + 1)), log = (p, v) => Math.log(.04 + .92 * (v ? p : 1 - p));
     const none = { T: [], e: own.reduce((t, p, i) => t + log(p, y[i]), 0), S: new Float32Array(n * n) }, all = [none], seen = new Set();
-    const grow = (m, f, w) => { const S = m.S.slice(), d = D[f]; let e = m.price ? -m.price : 0; for (let k = 0; k < S.length; k++) S[k] += w * d[k]; for (let i = 0; i < n; i++) { let a = BASE * own[i], t = BASE; for (let j = 0; j < n; j++) if (j !== i) { const k = Math.exp(-S[i * n + j]); t += k; if (y[j]) a += k; } e += log(a / t, y[i]); } return { T: [...m.T, [f, w]], e: e - price(f), price: (m.price || 0) + price(f), S }; };
+    const grow = (m, f, w) => { const S = m.S.slice(), d = D[f]; let e = m.price ? -m.price : 0; for (let k = 0; k < S.length; k++) S[k] += w * d[k]; for (let i = 0; i < n; i++) { let a = BASE * own[i], t = BASE; for (let j = 0; j < n; j++) if (j !== i) { const k = Math.exp(-S[i * n + j]); t += k; if (y[j]) a += k; } e += log(a / t, y[i]); } return { T: [...m.T, [f, w]], e: e - PRICE, price: (m.price || 0) + PRICE, S }; };
     let front = [none]; if (yes.length && no.length && n > 3) for (let size = 1; size <= 3; size++) { const next = []; for (const m of front) for (const f of F) if (!m.T.some(t => t[0] === f)) for (const w of WIDTHS) { const k = [...m.T, [f, w]].map(t => t.join()).sort().join('|'); if (seen.has(k)) continue; seen.add(k); next.push(grow(m, f, w)); } next.sort((a, b) => b.e - a.e); all.push(...next); front = next.slice(0, size === 1 ? 7 : 5); }
     const top = Math.max(...all.map(m => m.e)); let sum = 0; for (const m of all) { m.p = Math.exp(m.e - top); sum += m.p; } for (const m of all) m.p /= sum;
     const matter = F.map(f => all.reduce((t, m) => t + (m.T.some(x => x[0] === f) ? m.p : 0), 0));

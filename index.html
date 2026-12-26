@@ -346,7 +346,7 @@ function turnOf(F,yes,no){
 const heard=i=>found.get(i)||clips?.has(i);
 const pool=(yes,no)=>{const seen=new Set([...yes,...no]),L=[...clips.keys()].filter(i=>!seen.has(i)&&!broken.has(i));return L.length?L:[...clips.keys()]};
 const steer=()=>sm.on&&ML?layoutOf(sm.F.slice(),true):null; // with the map open, its directions lead the search
-const learnt=(yes,no,log)=>{if(!yes.length&&!no.length)return null;const R=log.length>70?new Set(log.slice(-70).map(l=>l[0])):null,c=a=>R?a.filter(i=>R.has(i)):a;return TS.learn(c(yes),c(no),steer()?sm.F:[])}; // what matters to the listener, from the last 70 answers
+const learnt=(yes,no,log)=>{if(!yes.length&&!no.length)return null;const R=log.length>70?new Set(log.slice(-70).map(l=>l[0])):null,c=a=>R?a.filter(i=>R.has(i)):a;return TS.learn(c(yes),c(no))}; // what matters to the listener, from the last 70 answers
 async function seek(yes,no,log,on=()=>true){ // the next song that can be heard
   const m=learnt(yes,no,log);let n;
   for(let k=0;k<12&&on();k++){const F=turnOf(field(yes,no),yes,no),film=!deezer&&clips?pool(yes,no).filter(i=>!F||F.includes(i)):null,only=film?.length?film:F,S=F&&new Set(F),kn=film?.length?[]:S?known.filter(i=>S.has(i)):known;const R=n=>Math.floor(Math.random()*n),x=TS.next(m,{log,map:steer(),gap:ML.gap,draw:()=>kn.length>9&&Math.random()<.4?kn[R(kn.length)]:only?only[R(only.length)]:E.anyGenre(Math.random),bar:new Set([...yes,...no,...broken]),near:new Set(log.slice(-6).map(l=>E.songs[l[0]].key)),only,rnd:Math.random});n=x||{song:only?.length?only[R(only.length)]:R(E.songs.length),guided:false};if(!deezer)break;if(await look(n.song)||clips?.has(n.song))break;if(!deezer){k=0;continue}broken.add(n.song)}
@@ -387,7 +387,8 @@ async function go(ready){ // the next card. ready: a search that began while the
   const t=++turn,on=()=>turn===t,wait=setTimeout(()=>{if(on())$('learned').textContent='Looking for a song with sound…'},500);busy=true;$('deck').style.opacity=0;
   let n=null;try{n=await ready}catch{}if(!on()){clearTimeout(wait);return}
   if(!n||!heard(n.song)&&(deezer||clips))n=await seek(sw.yes,sw.no,sw.log,on);clearTimeout(wait);if(on()&&n)deal(n)}
-/* What seems to matter to the listener: characteristics with a probability of at least 40%, and what the liked songs have in common there. */
+/* What seems to matter to the listener: the three most probable characteristics, and what the liked songs have in common there. */
+const clear=()=>mattering().filter(x=>x[0]>=.4); // sure enough for a sentence
 function about(f){
   const Y=sw.yes.filter(i=>E.code[f][i]>=0),c=i=>E.code[f][i],q=(v,p)=>v[Math.min(v.length-1,Math.floor(v.length*p))];if(Y.length<2)return '';
   if(f===GENRE)return tagsOf(Y).join(', ');if(f===COUNTRY){const h=new Map();for(const i of Y)for(const n of [land(i)])h.set(n,(h.get(n)||0)+1);return [...h].filter(x=>x[1]>=Y.length*.4).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]).join(', ')}
@@ -395,11 +396,11 @@ function about(f){
   if(f===0)return h-l<=22?(l===h?String(l):`${l} to ${h}`):'';if(f===8)return h/l<1.35?`${l} to ${h} bpm`:'';if(f===10){const M=v.filter(x=>x>50).length/v.length;return M>=.7?'major':M<=.3?'minor':''}
   const u=v.map(x=>E.rankOf[f][x]),m=u.filter(x=>x>.33&&x<.67).length/u.length;return q(u,.25)>.5?FACETS[f].hi:q(u,.75)<.5?FACETS[f].lo:m<.2?'very high or very low':m>.6?'medium':'';
 }
-const mattering=()=>!model?.matter||sw.log.length<6||sw.yes.length<2?[]:model.matter.map((p,f)=>[p,f]).filter(x=>x[0]>=.4).sort((a,b)=>b[0]-a[0]).slice(0,3);
+const mattering=()=>!model?.matter||sw.log.length<6||sw.yes.length<2?[]:model.matter.map((p,f)=>[p,f]).sort((a,b)=>b[0]-a[0]).slice(0,3);
 const inWords=L=>L.map(([,f])=>{const a=about(f);return Cap(FACETS[f].name)+(a?` (${a})`:'')});
 function found3(){
   const L=mattering(),B=$('mat');B.hidden=sw.log.length<6;if(B.hidden)return;
-  B.innerHTML=L.length?`<b>What seems to matter to you</b>${L.map(([p,f])=>{const a=about(f);return `<div class="m"><span>${Cap(FACETS[f].name)}${a?` <span class="soft">${esc(a)}</span>`:''}</span><i style="--w:${Math.round(p*100)}%"></i><span class="soft" title="Probability that this characteristic matters to you">${Math.min(99,Math.round(p*100))}%</span></div>`}).join('')}${sm.on&&L.slice(0,2).every(x=>sm.F.includes(x[1]))?'':'<button class="text" id="matmap">See this on the map</button>'}`:'<span class="soft">Still finding out what matters to you.</span>';
+  B.innerHTML=L.length?`<b>What seems to matter to you${clear().length?'':' <span class="soft">still a guess</span>'}</b>${L.map(([p,f])=>{const a=about(f);return `<div class="m"><span>${Cap(FACETS[f].name)}${a?` <span class="soft">${esc(a)}</span>`:''}</span><i style="--w:${Math.round(p*100)}%"></i><span class="soft" title="Probability that this characteristic matters to you">${Math.min(99,Math.round(p*100))}%</span></div>`}).join('')}${sm.on&&L.slice(0,2).every(x=>sm.F.includes(x[1]))?'':'<button class="text" id="matmap">See this on the map</button>'}`:'<span class="soft">Still finding out what matters to you.</span>';
 }
 function card(){
   const s=E.songs[sw.now],c=found.get(sw.now),d=$('deck'),n=sw.log.length,ok=E.understood(sw.log);$('meta').innerHTML=`<div><b>${esc(s.title)}</b><span class="soft">${esc(s.artist)}</span><small class="soft">${esc(facts(sw.now))}</small></div>${heard(sw.now)?'<button class="pill" id="play" style="min-width:104px;justify-content:center">Play</button>':''}${c?'<div id="line"><i id="prog"></i></div>':''}<div class="links"><a href="${tube(s)}" target="_blank" rel="noopener" draggable="false">Full song on YouTube</a>${c&&/^https:\/\/www\.deezer\.com\//.test(c.page)?`<a href="${esc(c.page)}" target="_blank" rel="noopener" draggable="false">Clip from Deezer</a>`:''}</div>`;media(sw.now);d.style.transform='';d.style.opacity=1;turn++;prepare();wayMap();found3();
@@ -427,7 +428,7 @@ const SIZE=20,MAXLIKED=8;
 function results(){ // up to eight liked songs, spread among the new ones
   if(!model)think();const old=sw.inc?[...sw.yes].sort((a,b)=>model.scores[b]-model.scores[a]).slice(0,MAXLIKED):[],need=SIZE-old.length,F=field(sw.yes,sw.no),S=F&&new Set(F),o=steer(),plan=TS.harvest(model,80,usedNow(),F,E.random(sw.log.length+11),o?.ok),L=plan.length>=60?plan:E.best(S?model.scores.map((x,i)=>S.has(i)?x:-Infinity):model.scores,usedNow(),80).filter(i=>!S||S.has(i));if((page3+1)*need>L.length)page3=0;
   const fresh=L.slice(page3*need,(page3+1)*need),step=old.length?SIZE/old.length:0;mine3=[];let a=0,b=0;for(let k=0;k<SIZE;k++)mine3.push(old.length&&a<old.length&&k>=Math.floor(a*step)?old[a++]:b<fresh.length?fresh[b++]:old[a++]);mine3=mine3.filter(i=>i!=null);
-  const l=inWords(mattering()),O=new Set(old);$('from3').textContent=origin()==='list'?'From your answers, near your playlist':o?'From your answers and the directions of your map':origin()==='wish'?'From your answers and your characteristics':origin()==='map'?'From your answers, near your point on the map':origin()==='filter'?'From your answers, inside your filters':'From your answers';$('sub3').textContent=`${count(mine3.length,'song')}: ${old.length?`${fresh.length} new and ${old.length} that you liked`:'all new'}.${l.length?` What seems to matter to you: ${join(l)}.`:''}`;
+  const l=inWords(clear()),O=new Set(old);$('from3').textContent=origin()==='list'?'From your answers, near your playlist':o?'From your answers and the directions of your map':origin()==='wish'?'From your answers and your characteristics':origin()==='map'?'From your answers, near your point on the map':origin()==='filter'?'From your answers, inside your filters':'From your answers';$('sub3').textContent=`${count(mine3.length,'song')}: ${old.length?`${fresh.length} new and ${old.length} that you liked`:'all new'}.${l.length?` What seems to matter to you: ${join(l)}.`:''}`;
   $('mos3').innerHTML=mine3.slice(0,4).map(i=>cover(i,88)).join('');$('hero3').style.setProperty('--a',`hsl(${hue(mine3[0])|0} 38% 34%)`);$('inc').checked=sw.inc;
   $('tr3').innerHTML=mine3.map(i=>track(i,(O.has(i)?'you liked it · ':'')+facts(i))).join('');
 }
