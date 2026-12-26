@@ -145,7 +145,7 @@ let st={list:[],how:'',name:'',mode:'found',mine:null},past=[],hyp,sim,tab='rec'
 let sw={yes:[],no:[],log:[],now:null,guided:false,step:1,inc:true,from:''},before=null,model=null,page3=0,mine3=[];
 let wi={},wall=false,page4=0;
 
-$('bars').innerHTML=[['Hard rock and metal bands: aggressive, not relaxed, or genre',100],['Film composers: genre or no voice',100],['Electronic acts: genre, electronic or danceable',99],['Artists from Germany',87],['Same tempo',88],['Minor key',88],['Neighbouring keys',76],['Women singers: female voice',41]].map(([t,a])=>`<div class="barr"><span>${t}</span><i style="--w:${a}%"></i><span>${a}%</span></div>`).join('');
+$('bars').innerHTML=[['Hard rock and metal bands: aggressive, not relaxed, or genre',100],['Film composers: genre or no voice',100],['Electronic acts: genre, electronic or danceable',99],['Artists from Germany',81],['Same tempo',87],['Minor key',86],['Neighbouring keys',75],['Women singers: female voice',29]].map(([t,a])=>`<div class="barr"><span>${t}</span><i style="--w:${a}%"></i><span>${a}%</span></div>`).join('');
 $('facets').innerHTML=FACETS.map((f,k)=>`<div class="f" id="f_${k}"><div><b>${f.name}</b><output for="w${k}"></output></div><p></p><span class="ev"><svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path/></svg><i></i></span><input type="range" id="w${k}" min="0" max="100" aria-label="Weight of ${f.name}"></div>`).join('');
 
 /* ---------- shared parts ---------- */
