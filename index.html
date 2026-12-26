@@ -78,8 +78,8 @@ button{min-height:44px;border:0;background:none;cursor:pointer;border-radius:8px
 </section>
 
 <style>
-#s1{display:grid;justify-items:center;gap:18px;text-align:center}#deck{width:min(340px,100%,42vh);touch-action:pan-y;user-select:none;cursor:grab;background:var(--up);border-radius:16px;padding:16px;display:grid;gap:12px;transition:transform .2s,opacity .2s}#deck.drag{transition:none;cursor:grabbing}#deck svg.cov{width:100%;height:auto;border-radius:10px}#deck b{display:block;font-size:22px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
-#vid{border-radius:10px;overflow:hidden}#deck.film{width:min(520px,100%)}#deck.film #vid{aspect-ratio:16/9;background:#000}@media(max-width:430px){#deck.film #vid{aspect-ratio:auto;height:200px}#deck.film{padding:10px}}#vid iframe{display:block;width:100%;height:100%;border:0}#from{justify-content:center;gap:6px}#from .pill{min-height:40px;padding:0 14px;white-space:pre}@media(max-width:430px){#from span{display:none}#from{flex-wrap:nowrap}#from .pill{padding:0 11px;font-size:14px}}#meta{display:grid;gap:12px}#deck:not(.film) #vid{width:min(100%,30vh);justify-self:center}#deck #vid img{display:block;width:100%;aspect-ratio:1;object-fit:cover}#line{height:4px;border-radius:9px;background:#373c45;overflow:hidden}#prog{display:block;height:100%;width:0;background:var(--hot)}.links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px;font-size:14px}.links a{color:var(--soft);min-height:32px;display:inline-flex;align-items:center}
+#s1{display:grid;justify-items:center;gap:18px;text-align:center}#deck{width:min(340px,100%,42vh);touch-action:pan-y;user-select:none;cursor:grab;background:var(--up);border-radius:16px;padding:16px;display:grid;gap:12px;transition:transform .2s,opacity .2s}#deck.drag{transition:none;cursor:grabbing}#deck svg.cov{width:100%;height:auto;border-radius:10px}#deck small{display:block;font-size:14px;margin-top:2px}#deck b{display:block;font-size:22px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+#vid{border-radius:10px;overflow:hidden}#deck.film{width:min(520px,100%)}#deck.film #vid{aspect-ratio:16/9;background:#000}@media(max-width:430px){#deck.film #vid{aspect-ratio:auto;height:200px}#deck.film{padding:10px}}#vid iframe{display:block;width:100%;height:100%;border:0}@media(max-width:430px){#ideas{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}#ideas .pill{white-space:nowrap;flex:none}}#from{justify-content:center;gap:6px}#from .pill{min-height:40px;padding:0 14px;white-space:pre}@media(max-width:430px){#from span{display:none}#from{flex-wrap:nowrap}#from .pill{padding:0 11px;font-size:14px}}#meta{display:grid;gap:12px}#deck:not(.film) #vid{width:min(100%,30vh);justify-self:center}#deck #vid img{display:block;width:100%;aspect-ratio:1;object-fit:cover}#line{height:4px;border-radius:9px;background:#373c45;overflow:hidden}#prog{display:block;height:100%;width:0;background:var(--hot)}.links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px;font-size:14px}.links a{color:var(--soft);min-height:32px;display:inline-flex;align-items:center}
 #deck .pill{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;justify-self:center;background:#373c45}
 #inc{width:20px;height:20px;min-height:0;accent-color:var(--hot)}#learned{min-height:24px;color:var(--soft)}#learned.ok{color:var(--hot);font-weight:600}.yn{display:flex;gap:28px}.yn button{width:76px;height:76px;border-radius:50%;background:var(--up);display:grid;place-items:center}.yn svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.yn #no{color:#ff8a8a}.yn #yes{background:var(--hot);color:#06231e}
 </style>
@@ -110,13 +110,13 @@ footer{padding:8px 0 28px;color:var(--soft)}footer summary{font-weight:600;curso
 <p id="toast" role="status" hidden></p>
 <footer><details><summary>About this demo</summary><div>
   <section><h2>How it works</h2>
-    <p>Each song has twelve characteristics: a year, and eleven values computed from its sound. In the playlist mode, the page measures how alike the songs are in each one, and compares this with 4,000 random playlists of the same size.</p>
+    <p>Each song has fourteen characteristics: a year, eleven values computed from its sound, and the genre and country of its artist. In the playlist mode, the page measures how alike the songs are in each one, and compares this with 4,000 random playlists of the same size.</p>
     <p>The more unusual the agreement, the more weight a characteristic receives. Sharing something rare counts more than sharing something common, and up to 30% of the songs may be intruders.</p>
     <p>In the swipe mode, the first songs are random. After the first yes, about 70% are the best guess of the app and 30% are still random, half of them by well-known artists. From the playlist mode or the characteristics mode, you can also swipe only among the songs near your playlist or your choices. When at least 7 of the last 8 guesses are accepted, the playlist is ready. Only songs that can be heard are shown while swiping, but the playlist can contain any song. The 30-second clips and the covers of the albums come from Deezer. If Deezer does not have a song, a YouTube video can appear instead. Both services receive the request of your browser, under their own terms and privacy policies. In the characteristics mode, the page finds the songs nearest to the chosen values.</p>
     <p>The songs that you gave are never recommended as new, but other songs by the same artists can appear. Each group of ten has one song per artist. The color of each cover comes from the sound of the song.</p>
     <p>There is no user profile. Each search uses only the songs, answers and values of that search, and everything is forgotten when you close the page.</p></section>
-  <section><h2>How often the expected characteristic is the strongest</h2><div id="bars"></div><p>200 random lists of ten songs per case. The tempo, key and minor lists contain two intruders. Examples 1 to 5 were selected among random draws because the detection works for them.</p></section>
-  <p>Song data: <a href="https://acousticbrainz.org">AcousticBrainz</a> sample of 2022 (public domain, CC0), 50,163 songs. The values are automatic estimates and can be wrong. The year may be that of a reissue. Not included yet: genre, country and lyrics.</p>
+  <section><h2>How often the expected characteristic is the strongest</h2><div id="bars"></div><p>200 random lists of ten songs per case. The country, tempo, key and minor lists contain two intruders. Examples 1 to 5 were selected among random draws because the detection works for them.</p></section>
+  <p>Song data: <a href="https://acousticbrainz.org">AcousticBrainz</a> sample of 2022 (public domain, CC0), 50,163 songs. The values are automatic estimates and can be wrong. The year may be that of a reissue. Genres and countries: <a href="https://musicbrainz.org">MusicBrainz</a> contributors, tags under CC BY-NC-SA 3.0, completed with the labels of the music files. The language of the lyrics is not included yet.</p>
 </div></details></footer>
 </div>
 
@@ -145,7 +145,7 @@ let st={list:[],how:'',name:'',mode:'found',mine:null},past=[],hyp,sim,tab='rec'
 let sw={yes:[],no:[],log:[],now:null,guided:false,step:1,inc:true,from:''},before=null,model=null,page3=0,mine3=[];
 let wi={},wall=false,page4=0;
 
-$('bars').innerHTML=[['Hard rock and metal: aggressive or not relaxed',99],['Electronic acts: electronic or danceable',94],['Same tempo',89],['Minor key',88],['Neighbouring keys',80],['Women singers: female voice',60],['Film composers: no voice',27]].map(([t,a])=>`<div class="barr"><span>${t}</span><i style="--w:${a}%"></i><span>${a}%</span></div>`).join('');
+$('bars').innerHTML=[['Hard rock and metal bands: aggressive, not relaxed, or genre',100],['Film composers: genre or no voice',100],['Electronic acts: genre, electronic or danceable',99],['Artists from Germany',87],['Same tempo',88],['Minor key',88],['Neighbouring keys',76],['Women singers: female voice',41]].map(([t,a])=>`<div class="barr"><span>${t}</span><i style="--w:${a}%"></i><span>${a}%</span></div>`).join('');
 $('facets').innerHTML=FACETS.map((f,k)=>`<div class="f" id="f_${k}"><div><b>${f.name}</b><output for="w${k}"></output></div><p></p><span class="ev"><svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path/></svg><i></i></span><input type="range" id="w${k}" min="0" max="100" aria-label="Weight of ${f.name}"></div>`).join('');
 
 /* ---------- shared parts ---------- */
@@ -157,6 +157,8 @@ function cover(i,s){ // the colors come from the timbre of the song, the shape f
 }
 const tube=s=>`https://www.youtube.com/results?search_query=${encodeURIComponent(s.artist+' '+s.title)}`;
 const track=(i,meta,k,cls='')=>{const s=E.songs[i];return `<li class="${cls}">${cover(i,48)}<div><b>${esc(s.title)}</b><small>${esc(s.artist)}${meta?' · '+esc(meta):''}</small></div><a class="ib" href="${tube(s)}" target="_blank" rel="noopener" aria-label="Search ${esc(s.title)} on YouTube" title="Search on YouTube">${PLAY}</a>${k!=null?`<button class="ib" data-x="${k}" aria-label="Remove ${esc(s.title)}" title="Remove">${DEL}</button>`:`<button class="ib" data-add="${i}" aria-label="Add ${esc(s.title)} to your playlist" title="Add to your playlist">${ADD}</button>`}</li>`};
+const GO=['rock','pop','electronic','hip-hop','soul, funk & R&B','jazz','blues','country','reggae','metal','punk','folk & world','classical','new age','soundtrack','video games & anime','musical & comedy'];
+const kinds=i=>GO.filter(n=>E.mask[i]>>E.genres.indexOf(n)&1),land=i=>{const c=E.countries[E.code[COUNTRY][i]];return c?c[1].replace(/^the /,''):''},facts=i=>[E.songs[i].year||'',kinds(i).slice(0,2).join(' / '),land(i)].filter(Boolean).join(' · ');
 const empty=t=>`<li style="display:block" class="soft">${t}</li>`;
 let tt;const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,2600)};
 const join=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1),count=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
@@ -186,9 +188,10 @@ addEventListener('hashchange',()=>route(true));
 /* ---------- 1. playlist ---------- */
 const norm1=w=>{const s=w.reduce((a,b)=>a+b,0);return s?w.map(x=>x/s):EQ},weights=()=>st.mode==='found'?(hyp?hyp.weights:EQ):st.mode==='equal'?EQ:norm1(st.mine);
 function setList(list,how='',name='own'){past.push({...st});if(past.length>50)past.shift();st={list,how,name,mode:'found',mine:null};page=0;analyse()}
+const once=(x,k,a)=>!(x==='electronic sound'&&a.includes('electronic')); // the genre already says it
 function headline(){
   const n=st.list.length,songs=count(n,'song');if(!hyp){return ['Too early to say',`${songs}. Add ${5-n} more.`]}
-  const top=hyp.weights.map((_,k)=>k).sort((a,b)=>hyp.facets[b].score-hyp.facets[a].score),yes=top.filter(k=>hyp.facets[k].relevant).slice(0,2).map(k=>hyp.facets[k].label);
+  const top=hyp.weights.map((_,k)=>k).sort((a,b)=>hyp.facets[b].score-hyp.facets[a].score),yes=top.filter(k=>hyp.facets[k].relevant).map(k=>hyp.facets[k].label).filter(once).slice(0,2);
   return yes.length?[join(yes),songs]:['Nothing clear',hyp.facets[top[0]].score>1?`${songs}. Best guess: ${hyp.facets[top[0]].label}`:songs];
 }
 function analyse(){
@@ -202,7 +205,7 @@ function analyse(){
   $('undo').disabled=!past.length;draw();
 }
 function showList(){const on=st.list.length>0;$('start').hidden=on;$('pmain').hidden=!on;if(!on)$('exl').innerHTML=PRESETS.map(p=>`<button data-p="${p.name}">${cover(E.byId.get(p.ids[0]),40)}Example ${p.name}</button>`).join('')+'<button data-p="new"><span class="ico">?</span>Mystery</button>'}
-function why(i,w){const r=[];FACETS.forEach((_,f)=>{if(w[f]<.1||E.code[f][i]<0||f===SOUND)return;if(f===0)r.push([w[f],String(E.songs[i].year)]);else if(f===8)r.push([w[f],E.code[f][i]+' bpm']);else{const a=E.label(f,[i]);if(a===hyp?.facets[f].label)r.push([w[f],a])}});return r.sort((a,b)=>b[0]-a[0]).slice(0,2).map(x=>x[1]).join(', ')}
+function why(i,w){const r=[];FACETS.forEach((_,f)=>{if(w[f]<.1||E.code[f][i]<0||f===SOUND)return;if(f===0)r.push([w[f],String(E.songs[i].year)]);else if(f===8)r.push([w[f],E.code[f][i]+' bpm']);else if(f===GENRE){const g=hyp?.facets[f].label;if(kinds(i).includes(g))r.push([w[f],g])}else{const a=E.label(f,[i]);if(a===hyp?.facets[f].label)r.push([w[f],a])}});return r.sort((a,b)=>b[0]-a[0]).map(x=>x[1]).filter(once).slice(0,2).join(', ')}
 function draw(){
   const w=weights(),own=tab==='own';
   FACETS.forEach((_,k)=>{const el=$('f_'+k),inp=$('w'+k);if(document.activeElement!==inp||st.mode!=='mine')inp.value=st.mode==='mine'?st.mine[k]:w[k]*100;el.querySelector('output').textContent=Math.round(w[k]*100)+'%';el.hidden=!all&&+el.dataset.p>3;el.querySelector('.ev').hidden=!ev});
@@ -268,12 +271,12 @@ async function look(i){ // the clip of a song, or null. Two failures in a row: g
 /* Swiping can start from another mode. Then the songs come from the part of the catalogue nearest to the playlist, with its weights, or to the chosen characteristics.
    The answers decide within this part. Songs that were shown or cannot be heard leave it, and the next nearest ones enter. */
 const NEAR=600;let area=null;
-const can={list:()=>st.list.length>0&&!!sim,wish:()=>Object.keys(target()).length>0};
+const can={list:()=>st.list.length>0&&!!sim,wish:()=>{const T=target();if(!Object.keys(T).length)return false;if(T[GENRE]==null&&T[COUNTRY]==null)return true;let n=0;for(let i=0;i<E.songs.length&&n<20;i++)if(E.fits(i,T))n++;return n>19}};
 const origin=()=>sw.from&&can[sw.from]()?sw.from:'';
 function near(){
   const o=origin();if(!o)return null;const T=target(),W=o==='list'?weights():null,key=JSON.stringify(o==='list'?[st.list,W]:T);if(area?.key===key)return area;
-  const s=o==='list'?E.scores(sim,W):E.wish(T),not=new Set(o==='list'?st.list:[]),n=Object.keys(T).length;let K=NEAR;if(o==='wish'){K=0;for(const x of s)if(x>=-n)K++;K=Math.max(200,Math.min(1500,K))} // about one step from each wish
-  return area={key,K,R:Array.from(s,(_,i)=>i).filter(i=>!not.has(i)).sort((a,b)=>s[b]-s[a]).slice(0,8000)};
+  const s=o==='list'?E.scores(sim,W):E.wish(T),not=new Set(o==='list'?st.list:[]),hard=o==='wish'&&(T[GENRE]!=null||T[COUNTRY]!=null),n=Object.keys(T).length;let K=NEAR;if(o==='wish'){K=0;for(const x of s)if(x>=-n)K++;K=Math.max(200,Math.min(hard?8000:1500,K))} // about one step from each wish
+  return area={key,K,R:Array.from(s,(_,i)=>i).filter(i=>!not.has(i)&&(!hard||E.fits(i,T))).sort((a,b)=>s[b]-s[a]).slice(0,8000)};
 }
 const field=(yes,no)=>{const a=near();if(!a)return null;const out=new Set([...yes,...no,...broken]),L=[];for(const i of a.R){if(!out.has(i)){L.push(i);if(L.length===a.K)break}}return L};
 const heard=i=>found.get(i)||clips?.has(i);
@@ -321,7 +324,7 @@ async function go(ready){ // the next card. ready: a search that began while the
   if(!n||!heard(n.song)&&(deezer||clips))n=await seek(sw.yes,sw.no,sw.log,on);clearTimeout(wait);if(on()&&n)deal(n)}
 function likes(){return sw.log.length<15||!model?[]:model.facets.map((f,k)=>[f.score,k]).filter(([,k])=>model.facets[k].relevant&&k!==SOUND).sort((a,b)=>b[0]-a[0]).slice(0,2).map(([,k])=>model.facets[k].label)}
 function card(){
-  const s=E.songs[sw.now],c=found.get(sw.now),d=$('deck'),n=sw.log.length,ok=E.understood(sw.log);$('meta').innerHTML=`<div><b>${esc(s.title)}</b><span class="soft">${esc(s.artist)}${s.year?', '+(+s.year):''}</span></div>${heard(sw.now)?'<button class="pill" id="play" style="min-width:104px;justify-content:center">Play</button>':''}${c?'<div id="line"><i id="prog"></i></div>':''}<div class="links"><a href="${tube(s)}" target="_blank" rel="noopener" draggable="false">Full song on YouTube</a>${c&&/^https:\/\/www\.deezer\.com\//.test(c.page)?`<a href="${esc(c.page)}" target="_blank" rel="noopener" draggable="false">Clip from Deezer</a>`:''}</div>`;media(sw.now);d.style.transform='';d.style.opacity=1;turn++;prepare();
+  const s=E.songs[sw.now],c=found.get(sw.now),d=$('deck'),n=sw.log.length,ok=E.understood(sw.log);$('meta').innerHTML=`<div><b>${esc(s.title)}</b><span class="soft">${esc(s.artist)}</span><small class="soft">${esc(facts(sw.now))}</small></div>${heard(sw.now)?'<button class="pill" id="play" style="min-width:104px;justify-content:center">Play</button>':''}${c?'<div id="line"><i id="prog"></i></div>':''}<div class="links"><a href="${tube(s)}" target="_blank" rel="noopener" draggable="false">Full song on YouTube</a>${c&&/^https:\/\/www\.deezer\.com\//.test(c.page)?`<a href="${esc(c.page)}" target="_blank" rel="noopener" draggable="false">Clip from Deezer</a>`:''}</div>`;media(sw.now);d.style.transform='';d.style.opacity=1;turn++;prepare();
   $('learned').textContent=ok?'The app has an idea of what you want. Your playlist is ready.':!n?(mode==='film'?'Drag the title right for yes, left for no. Or use the buttons.':'Swipe right for yes, left for no.'):!sw.yes.length?(origin()==='list'?'Songs like your playlist, until you find one that you like.':origin()==='wish'?'Songs with your characteristics, until you find one that you like.':'Random songs, until you find one that you like.'):`Learning from ${count(n,'answer')}.`;$('learned').className=ok?'ok':'';
   $('see').disabled=sw.yes.length<3;$('see').className=ok?'go':'pill';$('see').title=sw.yes.length<3?'Say yes to three songs first':'';$('back1').disabled=!n&&!before;$('again').disabled=!n;
 }
@@ -331,7 +334,7 @@ function results(){ // up to eight liked songs, spread among the new ones
   const fresh=L.slice(page3*need,(page3+1)*need),step=old.length?SIZE/old.length:0;mine3=[];let a=0,b=0;for(let k=0;k<SIZE;k++)mine3.push(old.length&&a<old.length&&k>=Math.floor(a*step)?old[a++]:b<fresh.length?fresh[b++]:old[a++]);mine3=mine3.filter(i=>i!=null);
   const l=likes(),O=new Set(old);$('from3').textContent=origin()==='list'?'From your answers, near your playlist':origin()==='wish'?'From your answers and your characteristics':'From your answers';$('sub3').textContent=`${count(mine3.length,'song')}: ${old.length?`${fresh.length} new and ${old.length} that you liked`:'all new'}.${l.length?` Perhaps you like: ${join(l)}.`:''}`;
   $('mos3').innerHTML=mine3.slice(0,4).map(i=>cover(i,88)).join('');$('hero3').style.setProperty('--a',`hsl(${hue(mine3[0])|0} 38% 34%)`);$('inc').checked=sw.inc;
-  $('tr3').innerHTML=mine3.map(i=>track(i,O.has(i)?'you liked it':E.songs[i].year||'')).join('');
+  $('tr3').innerHTML=mine3.map(i=>track(i,(O.has(i)?'you liked it · ':'')+facts(i))).join('');
 }
 function showFrom(){const o=origin();$('from').hidden=!can.list()&&!can.wish();document.querySelectorAll('[data-from]').forEach(b=>{const k=b.dataset.from;b.hidden=!!k&&!can[k]();b.setAttribute('aria-pressed',k===o)})}
 function fresh(from){silence();turn++;if(sw.log.length)before=sw;sw={yes:[],no:[],log:[],now:null,guided:false,step:1,inc:true,from};model=null} // the earlier search returns with Undo
@@ -353,27 +356,31 @@ addEventListener('keydown',e=>{if(view!=='swipe'||sw.step!==1||/INPUT|TEXTAREA|S
 
 /* ---------- 3. characteristics ---------- */
 const lvl=v=>v<20?'very low':v<40?'low':v<=60?'medium':v<=80?'high':'very high';
-const WI=[{k:'tempo',n:'Tempo',min:60,max:200,mid:120,fmt:v=>v+' beats per minute',to:v=>({8:v})},{k:'year',n:'Year',min:1955,max:2014,mid:1985,fmt:v=>'around '+v,to:v=>({0:v})},
+const WI=[{k:'genre',n:'Genre',opt:GO,many:1,to:v=>({[GENRE]:v})},{k:'country',n:'Country of the artist',opt:[],sel:1,to:v=>({[COUNTRY]:E.countries.findIndex(c=>c[0]===v)})},{k:'tempo',n:'Tempo',min:60,max:200,mid:120,fmt:v=>v+' beats per minute',to:v=>({8:v})},{k:'year',n:'Year',min:1955,max:2014,mid:1985,fmt:v=>'around '+v,to:v=>({0:v})},
  {k:'voice',n:'Voice',opt:['None','Sung','Female','Male'],to:v=>[{1:0},{1:100},{1:100,2:100},{1:100,2:0}][v]},
  {k:'acoustic',n:'Acoustic',min:0,max:100,mid:50,fmt:lvl,to:v=>({3:v/100})},{k:'dance',n:'Danceable',min:0,max:100,mid:50,fmt:lvl,to:v=>({6:v/100})},
  {k:'electronic',n:'Electronic',min:0,max:100,mid:50,fmt:lvl,to:v=>({4:v/100}),x:1},{k:'aggressive',n:'Aggressive',min:0,max:100,mid:50,fmt:lvl,to:v=>({5:v/100}),x:1},{k:'relaxed',n:'Relaxed',min:0,max:100,mid:50,fmt:lvl,to:v=>({7:v/100}),x:1},
  {k:'mode',n:'Major or minor',opt:['Major','Minor'],to:v=>({10:v?0:100}),x:1},{k:'key',n:'Key',opt:KEYS,sel:1,to:v=>({9:v}),x:1}];
-const IDEAS=[['Slow and acoustic',{tempo:68,acoustic:96}],['Dance, female voice',{tempo:126,dance:92,voice:2}],['Aggressive eighties',{year:1985,aggressive:92}],['Calm, no voice',{acoustic:98,voice:0,relaxed:92}]];
+const IDEAS=[['Slow and acoustic',{tempo:68,acoustic:96}],['Aggressive eighties',{year:1985,aggressive:92}],['Jazz with a female voice',{genre:['jazz'],voice:2}],['French songs',{country:'FR',voice:1}],['Hip-hop from Germany',{genre:['hip-hop'],country:'DE'}]];
+const bit=n=>1<<E.genres.indexOf(n);
 $('ideas').innerHTML=IDEAS.map((x,k)=>`<button class="pill" data-i="${k}">${x[0]}</button>`).join('');
-$('wishes').innerHTML=WI.map(w=>`<div class="w" id="q_${w.k}"><div><span>${w.n}</span><output></output><button class="text" data-c="${w.k}" aria-label="Clear ${w.n}">Clear</button></div>${w.sel?`<select id="i_${w.k}" aria-label="${w.n}"><option value="">Any</option>${w.opt.map((o,v)=>`<option value="${v}">${o}</option>`).join('')}</select>`:w.opt?`<div class="row">${w.opt.map((o,v)=>`<button class="pill" data-o="${w.k}" data-v="${v}">${o}</button>`).join('')}</div>`:`<input type="range" id="i_${w.k}" min="${w.min}" max="${w.max}" value="${w.mid}" aria-label="${w.n}">`}</div>`).join('');
+function wishes(){ // needs the genres and the countries of the catalogue
+  const h=new Map();for(const c of E.code[COUNTRY])if(c>=0)h.set(c,(h.get(c)||0)+1);WI[1].opt=[...h].filter(x=>x[1]>=15).map(([c,n])=>[E.countries[c][1].replace(/^the /,''),c,n]).sort((a,b)=>a[0].localeCompare(b[0])).map(([t,c,n])=>({v:E.countries[c][0],t:`${t} (${n.toLocaleString('en')})`}));
+  $('wishes').innerHTML=WI.map(w=>`<div class="w" id="q_${w.k}"><div><span>${w.n}</span><output></output><button class="text" data-c="${w.k}" aria-label="Clear ${w.n}">Clear</button></div>${w.sel?`<select id="i_${w.k}" aria-label="${w.n}"><option value="">Any</option>${w.opt.map((o,v)=>`<option value="${o.v??v}">${o.t??o}</option>`).join('')}</select>`:w.opt?`<div class="row">${w.opt.map((o,v)=>`<button class="pill" data-o="${w.k}" data-v="${v}">${o}</button>`).join('')}</div>`:`<input type="range" id="i_${w.k}" min="${w.min}" max="${w.max}" value="${w.mid}" aria-label="${w.n}">`}</div>`).join('');
+}
 function target(){return Object.assign({},...WI.filter(w=>wi[w.k]!=null).map(w=>w.to(wi[w.k])))}
 function showWish(){
   for(const w of WI){const el=$('q_'+w.k),v=wi[w.k],on=v!=null;el.classList.toggle('on',on);el.hidden=!!w.x&&!wall&&!on;el.querySelector('output').textContent=on?(w.opt?'':w.fmt(v)):'Any';el.querySelector('[data-c]').hidden=!on;
-    if(w.sel)$('i_'+w.k).value=on?v:'';else if(w.opt)el.querySelectorAll('[data-o]').forEach(b=>b.setAttribute('aria-pressed',on&&+b.dataset.v===v));else if(document.activeElement!==$('i_'+w.k)||!on)$('i_'+w.k).value=on?v:w.mid}
+    if(w.sel)$('i_'+w.k).value=on?v:'';else if(w.opt)el.querySelectorAll('[data-o]').forEach(b=>b.setAttribute('aria-pressed',on&&(w.many?(v&bit(GO[b.dataset.v]))!==0:+b.dataset.v===v)));else if(document.activeElement!==$('i_'+w.k)||!on)$('i_'+w.k).value=on?v:w.mid}
   $('wmore').textContent=wall?'Fewer characteristics':'More characteristics';$('wmore').setAttribute('aria-expanded',wall);$('wclear').disabled=!Object.keys(wi).length;
   const T=target(),any=Object.keys(T).length;$('next4').hidden=$('swipe4').hidden=!any;
   if(!any)$('tr4').innerHTML=empty('Move a slider, or choose one of the ideas above.');
-  else{const L=E.best(E.wish(T),[],100);if(page4*10>=L.length)page4=0;$('tr4').innerHTML=L.slice(page4*10,page4*10+10).map(i=>track(i,[E.songs[i].year||'',E.code[8][i]+' bpm'].filter(Boolean).join(', '))).join('')}
+  else{const L=E.best(E.wish(T),[],100).filter(i=>E.fits(i,T));if(page4*10>=L.length)page4=0;$('next4').hidden=L.length<=10;$('swipe4').hidden=L.length<20;$('tr4').innerHTML=!L.length?empty('No song has this genre and this country. Try another combination.'):L.slice(page4*10,page4*10+10).map(i=>track(i,facts(i)+' · '+E.code[8][i]+' bpm')).join('')}
   save();
 }
-$('wishes').oninput=e=>{const k=e.target.id.slice(2);if(!E||!k)return;if(e.target.value==='')delete wi[k];else wi[k]=+e.target.value;page4=0;showWish()};
-$('wishes').onclick=e=>{const b=e.target.closest('button');if(!b||!E)return;if(b.dataset.c)delete wi[b.dataset.c];else if(wi[b.dataset.o]===+b.dataset.v)delete wi[b.dataset.o];else wi[b.dataset.o]=+b.dataset.v;page4=0;showWish()};
-$('ideas').onclick=e=>{const k=e.target.dataset.i;if(k!=null&&E){wi={...IDEAS[k][1]};page4=0;showWish()}};$('wmore').onclick=()=>{wall=!wall;if(E)showWish()};$('wclear').onclick=()=>{wi={};page4=0;showWish()};$('next4').onclick=()=>{page4++;showWish()};
+$('wishes').oninput=e=>{const k=e.target.id.slice(2);if(!E||!k)return;if(e.target.value==='')delete wi[k];else wi[k]=k==='country'?e.target.value:+e.target.value;page4=0;showWish()};
+$('wishes').onclick=e=>{const b=e.target.closest('button');if(!b||!E)return;if(b.dataset.c)delete wi[b.dataset.c];else if(b.dataset.o==='genre'){wi.genre=(wi.genre||0)^bit(GO[b.dataset.v]);if(!wi.genre)delete wi.genre}else if(wi[b.dataset.o]===+b.dataset.v)delete wi[b.dataset.o];else wi[b.dataset.o]=+b.dataset.v;page4=0;showWish()};
+$('ideas').onclick=e=>{const k=e.target.dataset.i;if(k!=null&&E){wi={...IDEAS[k][1]};if(wi.genre)wi.genre=wi.genre.reduce((a,n)=>a|bit(n),0);page4=0;showWish()}};$('wmore').onclick=()=>{wall=!wall;if(E)showWish()};$('wclear').onclick=()=>{wi={};page4=0;showWish()};$('next4').onclick=()=>{page4++;showWish()};
 
 /* ---------- memory and start ---------- */
 const id=i=>i==null?null:E.songs[i].id,ix=a=>(Array.isArray(a)?a:[]).map(x=>E.byId.get(x)).filter(i=>i!=null);
@@ -382,9 +389,9 @@ function save(){if(E)try{sessionStorage.setItem('unite-songs-5',JSON.stringify(p
 async function start(hot){
   route();const lead=document.querySelector('#home>div p'),keep=lead.textContent;
   try{
-    const rnd=fetch('random.json').then(r=>r.json()),r=await fetch('songs.json');if(!r.ok)throw 0;
+    const rnd=fetch('random.json').then(r=>r.json()),lab=fetch('labels.json').then(r=>r.json()),r=await fetch('songs.json');if(!r.ok)throw 0;
     const rd=r.body.getReader(),parts=[];let n=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;lead.textContent=`Loading the songs: ${(n/1e6).toFixed(1)} of 5.4 MB`}
-    E=makeEngine(JSON.parse(await new Blob(parts).text()),await rnd);
+    E=makeEngine(JSON.parse(await new Blob(parts).text()),await rnd,await lab);wishes();
   }catch{lead.textContent='The songs did not load. Reload the page. A local copy needs a web server.';toast(lead.textContent);return}
   lead.textContent=keep;byKey=new Map();byPair=new Map();E.songs.forEach((s,i)=>{s.t=norm(s.title);if(!byKey.has(s.key))byKey.set(s.key,[]);byKey.get(s.key).push(i);const k=clean(s.artist)+'|'+clean(s.title);if(!byPair.has(k))byPair.set(k,i)});
   try{for(const k of ['unite-songs','unite-songs-2','unite-songs-3','unite-songs-4'])localStorage.removeItem(k)}catch{} // earlier versions kept answers

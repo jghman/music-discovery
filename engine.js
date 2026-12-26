@@ -7,35 +7,45 @@ const FACETS = [
   { name: 'voice', lo: 'no voice', hi: 'sung' },
   { name: 'type of voice', lo: 'male voice', hi: 'female voice' },
   { name: 'acoustic', lo: 'not acoustic', hi: 'acoustic' },
-  { name: 'electronic', lo: 'not electronic', hi: 'electronic' },
+  { name: 'electronic', lo: 'no electronic sound', hi: 'electronic sound' },
   { name: 'aggressive', lo: 'not aggressive', hi: 'aggressive' },
   { name: 'danceable', lo: 'not danceable', hi: 'danceable' },
   { name: 'relaxed', lo: 'not relaxed', hi: 'relaxed' },
   { name: 'tempo' },
   { name: 'key' },
   { name: 'major or minor', lo: 'minor key', hi: 'major key' },
-  { name: 'sound' }
+  { name: 'sound' },
+  { name: 'genre' },
+  { name: 'country' }
 ];
-const TEMPO = 8, KEY = 9, SOUND = 11, DIM = 13;
+const TEMPO = 8, KEY = 9, SOUND = 11, GENRE = 12, COUNTRY = 13, DIM = 13;
 const KEYS = ['C major or A minor', 'G major or E minor', 'D major or B minor', 'A major or F♯ minor', 'E major or C♯ minor', 'B major or G♯ minor', 'F♯ major or D♯ minor', 'D♭ major or B♭ minor', 'A♭ major or F minor', 'E♭ major or C minor', 'B♭ major or G minor', 'F major or D minor'];
 const NF = FACETS.length, ALPHA = 0.05 / NF, DRAWS = 4000, MIN_SONGS = 5;
 const norm = s => s.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
 
 const BINS = 48, LOW = -5, HIGH = 7; // histogram of the scores of the random lists
 
-function makeEngine(rows, ready = {}) { // ready: random lists computed in advance, by characteristic and size
+/* labels: genre and country of the artists. mask: the main genres of a song, one bit each. style: the group of songs with similar genre tags, -1 if unknown.
+   styles and far: tables with the distance between two styles and two countries, one character per value. */
+function makeEngine(rows, ready = {}, labels = null) { // ready: random lists computed in advance, by characteristic and size
   const N = rows.length;
-  const songs = rows.map(r => ({ id: r[0], title: r[1], artist: r[2], year: r[3], key: norm(r[2]) || r[2] }));
+  const songs = rows.map(r => ({ id: r[0], title: r[1], artist: r[2], year: r[3], key: norm(r[2].replace(/\s+(feat|ft)\.? .*$/i, '')) || norm(r[2]) || r[2] })); // key: the artist, without guests
   const byId = new Map(songs.map((s, i) => [s.id, i]));
   // code[f][i]: stored value, or -1 when it is missing. The type of voice exists only for sung songs.
   const code = FACETS.map((_, f) => Int16Array.from(rows, r =>
-    f === 0 ? r[3] || -1 : f === 2 && r[4] < 50 ? -1 : f === SOUND ? 0 : r[3 + f]));
+    f === 0 ? r[3] || -1 : f === 2 && r[4] < 50 ? -1 : f === SOUND ? 0 : f >= GENRE ? -1 : r[3 + f]));
+  const genres = labels ? labels.genres : [], mask = labels ? labels.mask : new Array(N).fill(0), countries = labels ? labels.countries : [];
+  if (labels) { code[GENRE].set(labels.style); code[COUNTRY].set(labels.country); }
+  const table = t => { const n = t.length, d = new Float32Array(n * n); t.forEach((r, a) => { for (let b = 0; b < n; b++) d[a * n + b] = (r.charCodeAt(b) - 40) / 50; }); return { n, d }; };
+  const apart = { [GENRE]: table(labels ? labels.styles : []), [COUNTRY]: table(labels ? labels.far : []) };
   const sound = new Float32Array(N * DIM); rows.forEach((r, i) => { for (let k = 0; k < DIM; k++) sound[i * DIM + k] = (r[14].charCodeAt(k) - 63) / 28 * 3; });
-  /* Three characteristics are not ordered or not single numbers. They have a distance between two songs.
-     Tempo: logarithm of the ratio, where double or half tempo costs only 0.25. Key: steps on the circle of fifths. Sound: straight-line distance. */
-  const special = f => f === TEMPO || f === KEY || f === SOUND;
+  /* Five characteristics are not ordered or not single numbers. They have a distance between two songs.
+     Tempo: logarithm of the ratio, where double or half tempo costs only 0.25. Key: steps on the circle of fifths. Sound: straight-line distance.
+     Genre: angle between the tags of two styles. Country: half the way on the map, half the language. */
+  const special = f => f === TEMPO || f >= KEY && f !== 10;
   const logT = Float64Array.from({ length: 401 }, (_, v) => Math.log2(Math.max(v, 20)));
   function codeD(f, a, b) {
+    if (f >= GENRE) return apart[f].d[a * apart[f].n + b];
     if (f === KEY) { const d = Math.abs(a - b); return Math.min(d, 12 - d) / 6; }
     const x = logT[a] - logT[b]; return Math.min(Math.abs(x), Math.abs(x - 1) + .25, Math.abs(x + 1) + .25);
   }
@@ -59,6 +69,7 @@ function makeEngine(rows, ready = {}) { // ready: random lists computed in advan
   // The classifiers give probabilities. cls turns them into "how much the song belongs to the class", from 0 to 1.
   const cls = Float64Array.from({ length: 101 }, (_, v) => 1 / (1 + Math.exp(-(v - 50) / 8)));
   const share = code.map((c, f) => { let t = 0, n = 0; if (f) for (const v of c) if (v >= 0) { t += cls[v]; n++; } return n ? t / n : 0; });
+  const ofGenre = genres.map((_, g) => { const L = []; mask.forEach((m, i) => { if (m >> g & 1) L.push(i); }); return L; }), noGenre = []; mask.forEach((m, i) => { if (!m) noGenre.push(i); });
   const pool = code.map(c => { const p = []; c.forEach((v, i) => v >= 0 && p.push(i)); return p; });
 
   function random(seed) { // seeded: the same list always gives the same answer
@@ -116,6 +127,11 @@ function makeEngine(rows, ready = {}) { // ready: random lists computed in advan
     if (f === TEMPO) { const c = specialCore(f, list).core.map(i => code[f][i]).sort((a, b) => a - b); return `about ${c[c.length >> 1]} beats per minute`; }
     if (f === KEY) { const c = specialCore(f, list).core.map(i => code[f][i]); let b = 0, bd = Infinity; for (let k = 0; k < 12; k++) { const d = c.reduce((t, x) => t + codeD(f, k, x), 0); if (d < bd) { bd = d; b = k; } } return 'keys near ' + KEYS[b]; }
     if (f === SOUND) return 'a similar sound';
+    if (f === GENRE) { // the genre that most songs share; among almost equal ones, the rarer
+      const L = list.filter(i => mask[i]); let b = -1, bv = 0; genres.forEach((_, g) => { const k = L.filter(i => mask[i] >> g & 1).length / L.length, v = k - .15 * Math.sqrt(ofGenre[g].length / N); if (k >= .5 && v > bv) { bv = v; b = g; } });
+      return b < 0 ? 'related genres' : genres[b];
+    }
+    if (f === COUNTRY) { const h = {}; for (const x of v) h[x] = (h[x] || 0) + 1; const b = +Object.keys(h).sort((x, y) => h[y] - h[x])[0]; return h[b] >= v.length / 2 ? 'from ' + countries[b][1] : 'from countries near ' + countries[specialCore(f, list.filter(i => code[f][i] >= 0)).core.map(i => code[f][i])[0]][1]; }
     const m = v[v.length >> 1];
     return m >= 60 ? FACETS[f].hi : m <= 40 ? FACETS[f].lo : 'medium (' + FACETS[f].name + ')';
   }
@@ -185,12 +201,15 @@ function makeEngine(rows, ready = {}) { // ready: random lists computed in advan
     const s = scores(similarities(yes), weights); if (no.length) { const t = scores(similarities(no), weights); for (let i = 0; i < N; i++) s[i] -= t[i] / 2; }
     return { facets, weights, scores: s };
   }
+  // A random song, with a random genre first, so that the frequent ones do not cover the others. The chance of a genre is the square root of its size.
+  const chance = [...ofGenre, noGenre].map(L => Math.sqrt(L.length)), all = chance.reduce((a, b) => a + b, 0);
+  function anyGenre(rnd) { let x = rnd() * all, g = 0; while (g < chance.length - 1 && (x -= chance[g]) > 0) g++; const L = g < ofGenre.length ? ofGenre[g] : noGenre; return L.length ? L[Math.floor(rnd() * L.length)] : Math.floor(rnd() * N); }
   /* The next song to show. log: [song, answer, guided] for each answer so far; known: songs by well-known artists, which are quick to answer.
      only: if given, the songs that can be shown, for example those near a playlist. Then known must be a part of only.
      Before the first yes, the songs are random and unlike those refused. Then about 70% are the best guess and 30% are random. */
   function next(yes, no, log, rnd, known, model, only, skip = []) { // skip: songs that cannot be heard
     const seen = new Set([...yes, ...no, ...skip]), near = new Set(log.slice(-6).map(l => songs[l[0]].key));
-    const any = () => { let i, k = 0; do i = known.length && rnd() < .5 ? known[Math.floor(rnd() * known.length)] : only ? only[Math.floor(rnd() * only.length)] : Math.floor(rnd() * N); while ((seen.has(i) || near.has(songs[i].key)) && k++ < 500); return i; };
+    const any = () => { let i, k = 0; do i = known.length && rnd() < .5 ? known[Math.floor(rnd() * known.length)] : only ? only[Math.floor(rnd() * only.length)] : anyGenre(rnd); while ((seen.has(i) || near.has(songs[i].key)) && k++ < 500); return i; };
     if (!yes.length) {
       if (!no.length) return { song: any(), guided: false };
       const t = scores(similarities(no), FACETS.map(() => 1 / NF)); let b = any(); for (let k = 0; k < 12; k++) { const i = any(); if (t[i] < t[b]) b = i; } return { song: b, guided: false };
@@ -203,16 +222,20 @@ function makeEngine(rows, ready = {}) { // ready: random lists computed in advan
   // The app has understood when at least 7 of its last 8 guesses were accepted.
   const understood = log => { const g = log.filter(l => l[2]).slice(-8); return g.length === 8 && g.filter(l => l[1]).length >= 7; };
   // Characteristics mode. Each wish is a target; the score is minus the sum of the squared distances to the targets.
+  // Genre and country are conditions: genre is a set of accepted genres, one bit each.
   const rankOf = count.map((h, f) => { const t = h.reduce((a, b) => a + b), o = new Float64Array(2101); let c = 0; h.forEach((k, x) => { o[x] = (c + k / 2) / t; c += k; }); return o; });
+  const fits = (i, T) => (T[GENRE] == null || (mask[i] & T[GENRE]) !== 0) && (T[COUNTRY] == null || code[COUNTRY][i] === T[COUNTRY]);
   function wish(targets) { // {f: value}: a year, a tempo, a key, 0 or 100 for major or minor and for the voice, otherwise a rank from 0 to 1
     const s = new Float64Array(N);
     for (const [k, t] of Object.entries(targets)) {
-      const f = +k, c = code[f];
+      const f = +k, c = code[f]; if (f >= GENRE) continue;
       const d = f === 0 ? x => (x - t) / 5 : f === TEMPO ? x => Math.log2(x / t) / .06 : f === KEY ? x => codeD(KEY, x, t) * 12 : f === 1 || f === 2 || f === 10 ? x => (x - t) / 20 : x => (rankOf[f][x] - t) / .08;
       for (let i = 0; i < N; i++) s[i] -= c[i] < 0 ? 25 : Math.min(25, d(c[i]) ** 2);
     }
+    if (targets[GENRE] != null || targets[COUNTRY] != null) for (let i = 0; i < N; i++) if (!fits(i, targets)) s[i] -= 1000;
+    for (let i = 0; i < N; i++) s[i] -= i * 7919 % 10007 / 1e6; // equal songs in a mixed order, not album by album
     return s;
   }
-  return { songs, byId, best, learn, next, understood, wish, rankOf, code, pool, sound, random, randomList, detect, similarities, scores, randomDistances, recommend, label };
+  return { songs, byId, genres, countries, mask, ofGenre, fits, best, learn, next, understood, wish, rankOf, code, pool, sound, random, randomList, detect, similarities, scores, randomDistances, recommend, label };
 }
-if (typeof module !== 'undefined') module.exports = { makeEngine, FACETS, NF, norm, SOUND, BINS, LOW, HIGH };
+if (typeof module !== 'undefined') module.exports = { makeEngine, FACETS, NF, norm, SOUND, GENRE, COUNTRY, BINS, LOW, HIGH };

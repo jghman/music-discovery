@@ -4,7 +4,7 @@ A web page to discover music that you do not know yet, among 50,163 songs. It of
 
 1. **Playlist:** paste songs that you like. The page finds what unites them and recommends similar songs.
 2. **Swipe:** say yes or no to songs, which are random at first. The page works out what you want and makes a playlist.
-3. **Characteristics:** choose the tempo, the year, the voice and other values.
+3. **Characteristics:** choose the genre, the country, the tempo, the year, the voice and other values.
 
 The swipe mode can start from the other two. It then shows only songs near the playlist, or songs with the chosen characteristics.
 
@@ -57,16 +57,19 @@ A free account needs a public repository for GitHub Pages, so everybody can see 
 | `songs.json` | 50,163 songs: id, title, artist, year, voice, female voice, acoustic, electronic, aggressive, danceable, relaxed, tempo, key, mode, timbre |
 | `deezer.js` | Finds the clip of a song on Deezer |
 | `lengths.json` | The length of each song in seconds, in the order of `songs.json` |
+| `labels.json` | Genres and country of the artist of each song, and the distances between genres and between countries |
 | `random.json` | Results of 4,000 random playlists of each size, computed in advance |
 | `deck.json` | 800 songs for which the script looks for a video, in order of use |
 | `videos.json` | Created by the script: the video of each song |
 | `review.html` | A page to check the videos |
+| `tools/find_artists.py` | The script that asks MusicBrainz for the genres and countries of the artists in `data/artist-ids.json` |
 | `tools/find_videos.py` | The script that finds the videos |
 | `data/song-ids.json` | The complete MusicBrainz identifier and the length of each song |
 
 ## Data and limits
 
 - The values come from the [AcousticBrainz](https://acousticbrainz.org) sample of 2022, which is in the public domain (CC0). They are automatic estimates and can be wrong.
+- Genres and countries come from [MusicBrainz](https://musicbrainz.org). The countries are CC0. The tags are by MusicBrainz contributors, under CC BY-NC-SA 3.0, and so is `labels.json`. The labels of the original music files complete them.
 - The clips and the covers of the albums come from Deezer, under its own terms and privacy policy.
 - The videos are played by the official YouTube player, which must stay visible. Its terms and privacy policy apply.
-- The catalogue is a sample. It has many film scores, and genre, country and lyrics are not included yet.
+- The catalogue is a sample. It has many film scores, and the lyrics are not included yet.
