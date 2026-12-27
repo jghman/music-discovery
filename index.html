@@ -403,7 +403,7 @@ function about(f){
   if(f===0)return h-l<=22?(l===h?String(l):`${l} to ${h}`):'';if(f===8)return h/l<1.35?`${l} to ${h} bpm`:'';if(f===10){const M=v.filter(x=>x>50).length/v.length;return M>=.7?'major':M<=.3?'minor':''}
   const u=v.map(x=>E.rankOf[f][x]),m=u.filter(x=>x>.33&&x<.67).length/u.length;return q(u,.25)>.5?FACETS[f].hi:q(u,.75)<.5?FACETS[f].lo:m<.2?'very high or very low':m>.6?'medium':'';
 }
-const mattering=()=>!model?.matter||sw.log.length<6||sw.yes.length<2?[]:model.matter.map((p,f)=>[p,f]).filter(x=>x[1]!==KEY).sort((a,b)=>b[0]-a[0]).slice(0,3);
+const mattering=()=>!model?.matter||sw.log.length<6||sw.yes.length<2?[]:model.matter.map((p,f)=>[p,f]).filter(x=>x[1]!==KEY&&x[1]!==SOUND).sort((a,b)=>b[0]-a[0]).slice(0,3);
 const inWords=L=>L.map(([,f])=>{const a=about(f);return Cap(FACETS[f].name)+(a?` (${a})`:'')});
 /* How many of the 20 songs of a playlist made now should fit. It is calculated after the next song is on the screen, so that the swipe does not wait. */
 let knowing=0;

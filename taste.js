@@ -29,7 +29,8 @@ function makeTaste(E) {
         for (const f of F) for (let j = 0; j < n; j++) { const d = far(f, A[j], c); for (let w = 0; w < nw; w++) V[(f * nw + w) * n + j] = Math.exp(-GRID[w] * d); }
         const tags = TAGS(c); tags.forEach((g, w) => { for (let j = 0; j < n; j++) V[(NF * nw + w) * n + j] = E.mask[A[j]] >> g & 1 ? 1 : 0; });
         // The key is left out: nobody looks for a key without knowing it. It stays in the map and its filters.
-        const one = F.filter(f => f !== KEY && (f === SOUND || E.code[f][c] >= 0)), L = [], wide = f => f < NF ? nw : tags.length; if (tags.length) one.push(NF);
+        // The sound is left out too: it says nothing to the listener, and the result is equally good without it. It still helps to choose similar songs.
+        const one = F.filter(f => f !== KEY && f !== SOUND && (f === SOUND || E.code[f][c] >= 0)), L = [], wide = f => f < NF ? nw : tags.length; if (tags.length) one.push(NF);
         for (const f of one) for (let w = 0; w < wide(f); w++) { const a = (f * nw + w) * n; L.push([like(a, -1, -1) - COST - (f === NF ? 1.5 : 0), c, f * nw + w]); }
         for (const f of one) for (const g of one) if (g > f && !(f === GENRE && g === NF)) for (let w = 0; w < nw; w++) for (let v = 0; v < wide(g); v++) L.push([like((f * nw + w) * n, (g * nw + v) * n, -1) - 2 * COST - (g === NF ? 1.5 : 0), c, f * nw + w, g * nw + v]);
         L.sort((x, y) => y[0] - x[0]); const more = []; for (const [, , a, b] of L.filter(l => l.length === 4).slice(0, BEAM)) for (const h of one) if (h !== Math.floor(a / nw) && h !== Math.floor(b / nw)) for (let v = 0; v < wide(h); v++) more.push([like(a * n, b * n, (h * nw + v) * n) - 3 * COST - (h === NF || b >= NF * nw ? 1.5 : 0), c, a, b, h * nw + v]);
