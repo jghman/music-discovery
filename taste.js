@@ -1,9 +1,8 @@
 /* Discovers which characteristics matter to a listener, from the answers yes and no.
-   A hypothesis is a set of at most three characteristics, each with a width. It says: songs that are near in these characteristics receive the same answer.
-   Its evidence is how well it predicts each answer from the other answers (leave one out). More characteristics need more evidence.
-   All the good hypotheses are kept, with their probabilities, and they decide together. Two liked regions can be far apart: nothing is averaged between them. */
+   A taste is a small set of rules, for example "jazz" or "slow, with a female voice". Different rules can have different reasons, and nothing is averaged between them.
+   Related work: Bayesian concept learning (Tenenbaum 1999), Bayesian rule sets (Wang, Rudin and others 2017), Thompson sampling. */
 function makeTaste(E) {
-  const N = E.songs.length, F = [...Array(NF).keys()], WIDTHS = [1.5, 5, 15], PRICE = 2.2, BASE = .35;
+  const N = E.songs.length, F = [...Array(NF).keys()];
   // Distance of two values of a characteristic. On a line it is the share of the catalogue between them. The square is divided by its mean over random pairs.
   const raw = (f, a, b) => f === TEMPO || f === KEY || f >= GENRE ? E.codeD(f, a, b) : Math.abs(E.rankOf[f][a] - E.rankOf[f][b]);
   const tone = (i, j) => { let t = 0; for (let k = 0, a = i * DIM, b = j * DIM; k < DIM; k++) { const d = E.sound[a + k] - E.sound[b + k]; t += d * d; } return t; };
@@ -14,41 +13,82 @@ function makeTaste(E) {
     const k = f * N + j; let r = rows.get(k); if (!r) { r = new Float32Array(2102).fill(1); const c = E.code[f][j]; if (c >= 0) for (const v of used[f]) r[v] = raw(f, v, c) ** 2 / unit[f]; if (rows.size > 4000) rows.clear(); rows.set(k, r); } return r;
   }
 
-  // Only the answers count here. The directions of an open map get no advantage: the listener may look at a characteristic that does not matter to them.
+  /* A taste is a set of rules, and one rule is enough for a yes. A rule has a liked song as its centre, one to three characteristics, and a width for each.
+     Its strength at a song is the product of exp(-width * distance). P(yes) = E0 + (1 - E0 - E1) * (1 - product over the rules of (1 - strength)).
+     1. All rules with one or two characteristics are compared with the answers, and the best ones receive a third characteristic.
+     2. A Markov chain walks through sets of the best rules. It visits each set as often as its probability given the answers (Gibbs sampling). */
+  const GRID = [2, 8, 32, 128, 512], E0 = .06, E1 = .1, SPAN = 1 - E0 - E1, COST = 2.5, RULE = 1.5; // COST for each characteristic and RULE for each rule: a complicated taste needs more evidence
+  const OUT = .3, KEEP = 40, BEAM = 25, TOP = 400, MOST = 4, CHAINS = 6, SWEEPS = 10, BURN = 3, ASK = .4, OPEN = .1, NEAR = .6, POWER = 1.7;
   function learn(yes, no) {
-    const A = [...yes, ...no], n = A.length, y = A.map((_, k) => k < yes.length ? 1 : 0), b = (yes.length + 1) / (n + 2), D = F.map(f => { const m = new Float32Array(n * n); for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) m[i * n + j] = m[j * n + i] = far(f, A[i], A[j]); return m; });
-    const own = y.map(v => (yes.length - v + 1) / (n + 1)), log = (p, v) => Math.log(.04 + .92 * (v ? p : 1 - p));
-    const none = { T: [], e: own.reduce((t, p, i) => t + log(p, y[i]), 0), S: new Float32Array(n * n) }, all = [none], seen = new Set();
-    const grow = (m, f, w) => { const S = m.S.slice(), d = D[f]; let e = m.price ? -m.price : 0; for (let k = 0; k < S.length; k++) S[k] += w * d[k]; for (let i = 0; i < n; i++) { let a = BASE * own[i], t = BASE; for (let j = 0; j < n; j++) if (j !== i) { const k = Math.exp(-S[i * n + j]); t += k; if (y[j]) a += k; } e += log(a / t, y[i]); } return { T: [...m.T, [f, w]], e: e - PRICE, price: (m.price || 0) + PRICE, S }; };
-    let front = [none]; if (yes.length && no.length && n > 3) for (let size = 1; size <= 3; size++) { const next = []; for (const m of front) for (const f of F) if (!m.T.some(t => t[0] === f)) for (const w of WIDTHS) { const k = [...m.T, [f, w]].map(t => t.join()).sort().join('|'); if (seen.has(k)) continue; seen.add(k); next.push(grow(m, f, w)); } next.sort((a, b) => b.e - a.e); all.push(...next); front = next.slice(0, size === 1 ? 7 : 5); }
-    const top = Math.max(...all.map(m => m.e)); let sum = 0; for (const m of all) { m.p = Math.exp(m.e - top); sum += m.p; } for (const m of all) m.p /= sum;
-    const matter = F.map(f => all.reduce((t, m) => t + (m.T.some(x => x[0] === f) ? m.p : 0), 0));
-    all.sort((a, b) => b.p - a.p); const M = all.filter(m => m.T.length).slice(0, 5), rest = M.reduce((t, m) => t + m.p, 0), blind = none.p; for (const m of M) m.q = rest ? m.p / rest * (1 - blind) : 0;
-    // The probability of a yes by one hypothesis, for the songs I
-    const guess = (m, I) => { const out = new Float32Array(I.length), up = new Float32Array(I.length).fill(BASE * b), t = new Float32Array(I.length).fill(BASE); for (let a = 0; a < n; a++) { const R = m.T.map(([f, w]) => f === SOUND ? null : row(f, A[a]).map(v => Math.exp(-w * v))), C = m.T.map(([f]) => E.code[f]); for (let q = 0; q < I.length; q++) { const i = I[q]; let k = 1; for (let z = 0; z < R.length; z++) { if (R[z]) { const c = C[z][i]; k *= R[z][c < 0 ? 2101 : c]; } else k *= Math.exp(-m.T[z][1] * far(SOUND, i, A[a])); } t[q] += k; if (y[a]) up[q] += k; } } for (let q = 0; q < I.length; q++) out[q] = up[q] / t[q]; return out; };
-    const every = Int32Array.from({ length: N }, (_, i) => i); let scores = null, plain = null;
-    const like = () => { if (plain) return plain; const s = yes.length ? E.scores(E.similarities(yes), F.map(() => 1 / NF)) : new Float64Array(N); if (no.length) { const t = E.scores(E.similarities(no), F.map(() => 1 / NF)); for (let i = 0; i < N; i++) s[i] -= t[i] / 2; } let m = 0, q = 0; for (const v of s) { m += v; q += v * v; } m /= N; const d = Math.sqrt(q / N - m * m) || 1; return plain = s.map(v => (v - m) / d); };
-    const G = { yes, no, matter, blind, M, answers: n, get scores() { if (!scores) { const c = like(), k = .03 + .2 * blind; scores = Float64Array.from(c, v => k * v + blind * b); for (const m of M) if (m.q > .01) { const g = guess(m, every); for (let i = 0; i < N; i++) scores[i] += m.q * g[i]; } } return scores; } };
-    // How much the hypotheses disagree about each song of I
-    G.doubt = I => { const v = new Float32Array(I.length), e = new Float32Array(I.length).fill(blind * b); const P = M.map(m => guess(m, I)); M.forEach((m, k) => I.forEach((_, q) => { e[q] += m.q * P[k][q]; })); M.forEach((m, k) => I.forEach((_, q) => { v[q] += m.q * (P[k][q] - e[q]) ** 2; })); I.forEach((_, q) => { v[q] += blind * (b - e[q]) ** 2; }); return v; };
-    // Distance to song j in the characteristics that matter
-    const apart = (i, j) => { let t = 0; for (const m of M) if (m.q > .02) for (const [f, w] of m.T) t += m.q * w * far(f, i, j); return t; };
-    G.place = rnd => { // one of the liked songs. Several yes in one corner count together, so that other liked corners have their turn
-      if (!yes.length) return -1; const W = yes.map(i => { let Y = 0, X = 0; for (const j of yes) Y += Math.exp(-apart(i, j)); for (const j of no) X += Math.exp(-apart(i, j)); const p = Y / (Y + X + .4); return p * p * p / Y; }); let x = rnd() * W.reduce((a, b) => a + b, 0), q = 0; while (q < yes.length - 1 && (x -= W[q]) > 0) q++; return yes[q]; };
-    G.around = (c, fine, only) => { const s = G.scores, R = []; for (const m of M) if (m.q > .02) for (const [f, w] of m.T) R.push([f, m.q * w, f === SOUND ? null : row(f, c), E.code[f]]); let b = -1, v = -1e9; const see = i => { if (!fine(i)) return; let t = 0; for (const [f, w, r, C] of R) t += w * (r ? r[C[i] < 0 ? 2101 : C[i]] : far(f, i, c)); const u = s[i] - .12 * Math.min(t, 4); if (u > v) { v = u; b = i; } }; if (only) only.forEach(see); else for (let i = 0; i < N; i++) see(i); return b; };
+    const A = [...yes, ...no], n = A.length, ny = yes.length, nw = GRID.length, rnd = E.random(n * 7919 + ny * 31 + (A[n - 1] || 0)), G = { yes, no, answers: n, matter: F.map(() => 0), blind: 1, states: [], rules: [] };
+    if (ny && n > 1) {
+      const all = [], C = yes.slice(-24), p1 = new Float64Array(n), V = new Float64Array(NF * nw * n);
+      // The likelihood of the answers under one rule. A yes outside the rule may belong to another rule: it has probability OUT.
+      const like = (a, b, c) => { let t = 1; for (let j = 0; j < n; j++) { let s = V[a + j]; if (b >= 0) s *= V[b + j]; if (c >= 0) s *= V[c + j]; t *= j < ny ? OUT + (1 - E1 - OUT) * s : 1 - E0 - SPAN * s; } return Math.log(t + 1e-300); };
+      for (const c of C) {
+        for (const f of F) for (let j = 0; j < n; j++) { const d = far(f, A[j], c); for (let w = 0; w < nw; w++) V[(f * nw + w) * n + j] = Math.exp(-GRID[w] * d); }
+        const one = F.filter(f => f === SOUND || E.code[f][c] >= 0), L = [];
+        for (const f of one) for (let w = 0; w < nw; w++) { const a = (f * nw + w) * n; L.push([like(a, -1, -1) - COST, c, f * nw + w]); }
+        for (const f of one) for (const g of one) if (g > f) for (let w = 0; w < nw; w++) for (let v = 0; v < nw; v++) L.push([like((f * nw + w) * n, (g * nw + v) * n, -1) - 2 * COST, c, f * nw + w, g * nw + v]);
+        L.sort((x, y) => y[0] - x[0]); const more = []; for (const [, , a, b] of L.filter(l => l.length === 4).slice(0, BEAM)) for (const h of one) if (h !== Math.floor(a / nw) && h !== Math.floor(b / nw)) for (let v = 0; v < nw; v++) more.push([like(a * n, b * n, (h * nw + v) * n) - 3 * COST, c, a, b, h * nw + v]);
+        more.sort((x, y) => y[0] - x[0]); const M = [...L.slice(0, KEEP), ...more.slice(0, KEEP)];
+        for (const m of M) { const S = new Float64Array(n); for (let j = 0; j < n; j++) { let s = 1; for (let q = 2; q < m.length; q++) s *= V[m[q] * n + j]; S[j] = s; } all.push({ e: m[0], c, T: m.slice(2).map(q => [Math.floor(q / nw), GRID[q % nw]]), S, price: -(m.length - 2) * COST - RULE - Math.log(C.length) }); }
+      }
+      all.sort((x, y) => y.e - x.e); const R = all.slice(0, TOP), w = new Float64Array(R.length + 1), top = MOST;
+      const draw = cover => { // one rule, or none, given what the other rules cover
+        let best = -1e9; for (let r = 0; r <= R.length; r++) { let t = 1; const S = r < R.length ? R[r].S : null; for (let j = 0; j < n; j++) { const p = E0 + SPAN * (S ? 1 - cover[j] * (1 - S[j]) : 1 - cover[j]); t *= j < ny ? p : 1 - p; } w[r] = Math.log(t + 1e-300) + (S ? R[r].price : 0); if (w[r] > best) best = w[r]; }
+        let sum = 0; for (let r = 0; r <= R.length; r++) sum += w[r] = Math.exp(w[r] - best); let x = rnd() * sum, r = 0; while (r < R.length && (x -= w[r]) > 0) r++; return r; };
+      const cover = new Float64Array(n);
+      for (let z = 0; z < CHAINS; z++) { const at = Array(top).fill(R.length); for (let q = 0; q < SWEEPS; q++) { for (let k = 0; k < top; k++) { cover.fill(1); for (let h = 0; h < top; h++) if (h !== k && at[h] < R.length) for (let j = 0; j < n; j++) cover[j] *= 1 - R[at[h]].S[j]; at[k] = draw(cover); if (at[k] === R.length && k > 0 && at.every((x, h) => h < k || x === R.length)) break; } if (q >= BURN) G.states.push(at.filter(r => r < R.length)); } }
+      G.rules = R; G.blind = G.states.filter(s => !s.length).length / G.states.length; G.matter = F.map(f => G.states.filter(s => s.some(r => R[r].T.some(t => t[0] === f))).length / G.states.length);
+    }
+    const strength = r => { if (r.F) return r.F; const o = r.F = new Float32Array(N).fill(1); for (const [f, w] of r.T) { if (f === SOUND) for (let i = 0; i < N; i++) { if (o[i] > .001) o[i] *= Math.exp(-w * far(f, i, r.c)); } else { const t = row(f, r.c).map(v => Math.exp(-w * v)), C = E.code[f]; for (let i = 0; i < N; i++) o[i] *= t[C[i] < 0 ? 2101 : C[i]]; } } return o; };
+    // The mean over the states: the probability that a song is covered by a rule
+    let mean = null; Object.defineProperty(G, 'scores', { get() { if (mean) return mean; mean = new Float64Array(N); const U = new Map(); for (const s of G.states) { const k = s.slice().sort((a, b) => a - b).join(); U.set(k, (U.get(k) || 0) + 1); }
+      const L = [...U].sort((a, b) => b[1] - a[1]).slice(0, 24), T = L.reduce((t, l) => t + l[1], 0) || 1; for (const [k, m] of L) { const s = k ? k.split(',').map(r => strength(G.rules[r])) : []; if (!s.length) continue; for (let i = 0; i < N; i++) { let u = 1; for (const o of s) u *= 1 - o[i]; mean[i] += m / T * (1 - u); } } return mean; } });
+    G.strength = r => strength(G.rules[r]);
+    G.pick = rnd => { const s = G.states.length ? G.states[Math.floor(rnd() * G.states.length)] : []; return s.length ? strength(G.rules[s[Math.floor(rnd() * s.length)]]) : null; };
     return G;
   }
-
+  const every = Int32Array.from({ length: N }, (_, i) => i), WHOLE = [0, 1, 3, 4, 5, 7, TEMPO, SOUND, GENRE, COUNTRY];
+  const alike = c => { const R = WHOLE.map(f => f === SOUND ? null : row(f, c)); return i => { let d = 0; for (let z = 0; z < WHOLE.length; z++) { const f = WHOLE[z], w = R[z] ? R[z][E.code[f][i] < 0 ? 2101 : E.code[f][i]] : far(f, i, c); d += w > 2 ? 2 : w; } return Math.exp(-d / 4); }; };
+  // Draws a liked song, and a rule of a possible taste that explains it
+  function turns(G) {
+    const W = G.yes.map(c => { const l = alike(c); let t = 0; for (const j of G.yes) t += l(j) ** 2; return 1 / t; }), all = W.reduce((a, b) => a + b, 0);
+    return rnd => { let x = rnd() * all, q = 0; while (q < W.length - 1 && (x -= W[q]) > 0) q++; const s = G.states.length ? G.states[Math.floor(rnd() * G.states.length)] : []; let o = null, v = .2; for (const r of s) { const a = G.rules[r].S[q]; if (a > v) { v = a; o = r; } } return { c: G.yes[q], o: o == null ? null : G.strength(o) }; };
+  }
   /* The next song. draw: gives a random allowed song. map: the open map, if any. */
   function next(G, { log, draw, bar, near, only, rnd, map, gap }) {
     const fine = i => !bar.has(i) && !near.has(E.songs[i].key) && (!map || map.ok[i]), T = [...new Set(Array.from({ length: 260 }, draw))].filter(fine); if (!T.length) return null;
     let blank = T, share = 0; if (map) { const A = log.map(l => l[0]).filter(i => map.ok[i]); blank = T.filter(i => A.every(j => gap(map, i, j) > .1)); share = blank.length / T.length; if (!blank.length) blank = T; }
-    if (!G || !G.yes.length || G.answers < 4 || rnd() < (map ? .15 + .5 * share : .2 + .25 * G.blind)) { // a question: the song about which the hypotheses disagree most
-      if (!G || !G.yes.length || G.blind > .97 || map && share > .5) return { song: blank[0], guided: false }; const v = G.doubt(blank); let b = 0; for (let q = 1; q < v.length; q++) if (v[q] > v[b]) b = q; return { song: blank[b], guided: false }; }
-    const c = G.place(rnd), b = G.around(c, fine, only); return b < 0 ? null : { song: b, guided: true };
+    if (!G || !G.yes.length || G.answers < 2 || rnd() < (map ? .15 + .5 * share : OPEN)) return { song: blank[0], guided: false };
+    // Thompson sampling: one possible taste is drawn according to its probability, and a song that fits it is played
+    if (rnd() < ASK) { // a question: the song whose answer says most about the taste (mutual information between the answer and the possible tastes)
+      const C = blank.slice(0, 150), h = p => -p * Math.log(p) - (1 - p) * Math.log(1 - p); for (let q = 0; q < 6; q++) { const o = G.pick(rnd); if (!o) continue; const L = []; for (let z = 0; z < 1500; z++) { const i = only ? only[Math.floor(rnd() * only.length)] : Math.floor(rnd() * N); if (fine(i) && o[i] > .1) L.push(i); } C.push(...L.slice(0, 25)); }
+      const S = []; for (let q = 0; q < 24; q++) { const s = G.states[Math.floor(rnd() * G.states.length)]; S.push(s.map(r => G.strength(r))); }
+      let b = -1, v = -1; for (const i of C) { let m = 0, e = 0; for (const s of S) { let u = 1; for (const o of s) u *= 1 - o[i]; const p = E0 + SPAN * (1 - u); m += p; e += h(p); } m /= S.length; e /= S.length; const x = h(m) - e + .3 * m; if (x > v) { v = x; b = i; } } if (b >= 0) return { song: b, guided: false }; }
+    const o = G.pick(rnd); if (!o) return { song: blank[0], guided: false };
+    if (rnd() < .2) { // the least known song that this taste accepts, so that the app does not stay in the first corner that it finds
+      const L = []; for (let z = 0; z < 6000 && L.length < 60; z++) { const i = only ? only[Math.floor(rnd() * only.length)] : Math.floor(rnd() * N); if (fine(i) && o[i] > .4) L.push(i); } let b = -1, v = 1e9; for (const i of L) { let t = 0; for (const j of G.yes) { let d = 0; for (const f of [0, 1, 3, 4, 5, SOUND, GENRE, GENRE, GENRE, COUNTRY]) d += Math.min(2, far(f, i, j)); t += Math.exp(-d / 3); } if (t < v) { v = t; b = i; } } if (b >= 0) return { song: b, guided: true }; }
+    const s = G.scores; let b = -1, v = -1e9; const see = i => { if (!fine(i)) return; const u = o[i] + .5 * s[i] + .02 * rnd(); if (u > v) { v = u; b = i; } }; if (only) only.forEach(see); else for (let i = 0; i < N; i++) see(i);
+    return b < 0 ? null : { song: b, guided: true };
   }
-  // The final songs, from all the liked places. One song per artist in each group of ten.
-  function harvest(G, k, skip, only, rnd, ok) { const L = [], bar = new Set(skip); let g = new Set(); for (let q = 0; L.length < k && q < 3 * k; q++) { if (L.length % 10 === 0) g = new Set(); const b = G.around(G.place(rnd), i => !bar.has(i) && !g.has(E.songs[i].key) && (!ok || ok[i]), only); if (b < 0) break; bar.add(b); g.add(E.songs[b].key); L.push(b); } return L; }
+  /* The final songs. Every song starts from one of the liked songs; liked songs in a crowded corner have fewer turns, so that each liked region is present.
+     A rule that explains this liked song is drawn, and the new song follows the rule and is also similar in the other characteristics. This helps when the rule is not the true reason.
+     One song per artist in each group of ten, and different styles when they are equally good. */
+  function harvest(G, k, skip, only, rnd, ok) {
+    if (!G.yes.length) return []; const L = [], bar = new Set(skip), s = G.scores, pool = only || every, turn = turns(G); let g = new Set();
+    for (let q = 0; L.length < k && q < 3 * k; q++) {
+      if (L.length % 10 === 0) g = new Set(); const { c, o } = turn(rnd), H = new Map(); for (const i of L) { const z = E.code[GENRE][i]; H.set(z, (H.get(z) || 0) + 1); }
+      const like = alike(c); let b = -1, v = -1e9; const step = Math.max(1, pool.length / 20000), from = rnd() * step;
+      for (let z = from; z < pool.length; z += step) { const i = pool[Math.floor(z)]; if (bar.has(i) || g.has(E.songs[i].key) || ok && !ok[i]) continue; const a = (o ? o[i] : 0) + .5 * s[i]; if (a + NEAR < v) continue; const u = a + NEAR * like(i) - .1 * Math.sqrt(H.get(E.code[GENRE][i]) || 0); if (u > v) { v = u; b = i; } }
+      if (b < 0) break; bar.add(b); g.add(E.songs[b].key); L.push(b);
+    }
+    return L;
+  }
+  /* How many of 20 final songs should fit. Their mean score is too optimistic, since they were chosen for their high score.
+     The exponent corrects this; it was measured with simulated listeners. */
+  function expect(G, skip, only, ok) { const H = harvest(G, 20, skip, only, E.random(3), ok); return H.length ? 20 * (H.reduce((t, i) => t + G.scores[i], 0) / H.length) ** POWER : 0; }
   /* Two parts of a list that lie far apart, or null. The songs are divided around two of them, in genre, sound and mood together or in one characteristic.
      s compares the distances inside the parts with the distances between them. Its limits come from lists that have one theme and from random lists. */
   const ALL = [.05, .05, 0, .1, .06, .1, 0, .06, 0, 0, 0, .2, .38, 0], ONE = [0, 3, 4, 5, 6, 7, TEMPO], PART = 3;
@@ -73,5 +113,5 @@ function makeTaste(E) {
     if (L !== list) { const S = new Set(L), Q = P.map(p => p.slice()), near = (i, q) => q.reduce((t, j) => t + F.reduce((u, f) => u + (W[f] ? W[f] * Math.min(3, far(f, i, j)) : 0), 0), 0) / q.length; for (const i of list) if (!S.has(i)) P[near(i, Q[0]) <= near(i, Q[1]) ? 0 : 1].push(i); }
     if (P[1].length > P[0].length) P.reverse(); return { P, f: best.f };
   }
-  return { learn, next, harvest, far, parts };
+  return { learn, next, harvest, expect, far, parts };
 }

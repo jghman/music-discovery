@@ -26,6 +26,12 @@ python3 -m http.server 8000
 
 Then open <http://localhost:8000>. A double click on `index.html` is not sufficient, because the browser then blocks the data files.
 
+## How the swipe learns
+
+A taste is a set of rules, and one rule is enough for a yes. A rule has a liked song as its centre, one to three characteristics, and a width for each. The page compares thousands of rules with all the answers, and draws sets of rules according to their probability (Gibbs sampling). The next song fits one of these sets (Thompson sampling), or it is the song whose answer says most about the taste. The code is in `taste.js`.
+
+The ideas come from Bayesian concept learning (Tenenbaum, 1999), Bayesian rule sets (Wang, Rudin and others, JMLR 2017), interactive data exploration (AIDE, Dimitriadou and others, SIGMOD 2014) and active search (Garnett and others, ICML 2012).
+
 ## Sound in the swipe mode
 
 The page looks up a 30-second clip of each song in the public search of [Deezer](https://developers.deezer.com), when the song appears. This needs no key and no script, and nothing is stored. In a test, Deezer had 172 of 300 random songs (57%). A song without sound is not shown while swiping, but it can still be recommended.
