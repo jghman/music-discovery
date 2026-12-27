@@ -22,17 +22,19 @@ function makeTaste(E) {
   function learn(yes, no) {
     const A = [...yes, ...no], n = A.length, ny = yes.length, nw = GRID.length, rnd = E.random(n * 7919 + ny * 31 + (A[n - 1] || 0)), G = { yes, no, answers: n, matter: F.map(() => 0), blind: 1, states: [], rules: [] };
     if (ny && n > 1) {
-      const all = [], C = yes.slice(-24), p1 = new Float64Array(n), V = new Float64Array(NF * nw * n);
+      const all = [], C = yes.slice(-24), p1 = new Float64Array(n), V = new Float64Array((NF + 1) * nw * n);
       // The likelihood of the answers under one rule. A yes outside the rule may belong to another rule: it has probability OUT.
       const like = (a, b, c) => { let t = 1; for (let j = 0; j < n; j++) { let s = V[a + j]; if (b >= 0) s *= V[b + j]; if (c >= 0) s *= V[c + j]; t *= j < ny ? OUT + (1 - E1 - OUT) * s : 1 - E0 - SPAN * s; } return Math.log(t + 1e-300); };
       for (const c of C) {
         for (const f of F) for (let j = 0; j < n; j++) { const d = far(f, A[j], c); for (let w = 0; w < nw; w++) V[(f * nw + w) * n + j] = Math.exp(-GRID[w] * d); }
-        const one = F.filter(f => f === SOUND || E.code[f][c] >= 0), L = [];
-        for (const f of one) for (let w = 0; w < nw; w++) { const a = (f * nw + w) * n; L.push([like(a, -1, -1) - COST, c, f * nw + w]); }
-        for (const f of one) for (const g of one) if (g > f) for (let w = 0; w < nw; w++) for (let v = 0; v < nw; v++) L.push([like((f * nw + w) * n, (g * nw + v) * n, -1) - 2 * COST, c, f * nw + w, g * nw + v]);
-        L.sort((x, y) => y[0] - x[0]); const more = []; for (const [, , a, b] of L.filter(l => l.length === 4).slice(0, BEAM)) for (const h of one) if (h !== Math.floor(a / nw) && h !== Math.floor(b / nw)) for (let v = 0; v < nw; v++) more.push([like(a * n, b * n, (h * nw + v) * n) - 3 * COST, c, a, b, h * nw + v]);
+        const tags = TAGS(c); tags.forEach((g, w) => { for (let j = 0; j < n; j++) V[(NF * nw + w) * n + j] = E.mask[A[j]] >> g & 1 ? 1 : 0; });
+        // The key is left out: nobody looks for a key without knowing it. It stays in the map and its filters.
+        const one = F.filter(f => f !== KEY && (f === SOUND || E.code[f][c] >= 0)), L = [], wide = f => f < NF ? nw : tags.length; if (tags.length) one.push(NF);
+        for (const f of one) for (let w = 0; w < wide(f); w++) { const a = (f * nw + w) * n; L.push([like(a, -1, -1) - COST - (f === NF ? 1.5 : 0), c, f * nw + w]); }
+        for (const f of one) for (const g of one) if (g > f && !(f === GENRE && g === NF)) for (let w = 0; w < nw; w++) for (let v = 0; v < wide(g); v++) L.push([like((f * nw + w) * n, (g * nw + v) * n, -1) - 2 * COST - (g === NF ? 1.5 : 0), c, f * nw + w, g * nw + v]);
+        L.sort((x, y) => y[0] - x[0]); const more = []; for (const [, , a, b] of L.filter(l => l.length === 4).slice(0, BEAM)) for (const h of one) if (h !== Math.floor(a / nw) && h !== Math.floor(b / nw)) for (let v = 0; v < wide(h); v++) more.push([like(a * n, b * n, (h * nw + v) * n) - 3 * COST - (h === NF || b >= NF * nw ? 1.5 : 0), c, a, b, h * nw + v]);
         more.sort((x, y) => y[0] - x[0]); const M = [...L.slice(0, KEEP), ...more.slice(0, KEEP)];
-        for (const m of M) { const S = new Float64Array(n); for (let j = 0; j < n; j++) { let s = 1; for (let q = 2; q < m.length; q++) s *= V[m[q] * n + j]; S[j] = s; } all.push({ e: m[0], c, T: m.slice(2).map(q => [Math.floor(q / nw), GRID[q % nw]]), S, price: -(m.length - 2) * COST - RULE - Math.log(C.length) }); }
+        for (const m of M) { const S = new Float64Array(n); for (let j = 0; j < n; j++) { let s = 1; for (let q = 2; q < m.length; q++) s *= V[m[q] * n + j]; S[j] = s; } all.push({ e: m[0], c, T: m.slice(2).map(q => q >= NF * nw ? [NF, tags[q - NF * nw]] : [Math.floor(q / nw), GRID[q % nw]]), S, price: -(m.length - 2) * COST - (m.slice(2).some(q => q >= NF * nw) ? 1.5 : 0) - RULE - Math.log(C.length) }); }
       }
       all.sort((x, y) => y.e - x.e); const R = all.slice(0, TOP), w = new Float64Array(R.length + 1), top = MOST;
       const draw = cover => { // one rule, or none, given what the other rules cover
@@ -40,9 +42,9 @@ function makeTaste(E) {
         let sum = 0; for (let r = 0; r <= R.length; r++) sum += w[r] = Math.exp(w[r] - best); let x = rnd() * sum, r = 0; while (r < R.length && (x -= w[r]) > 0) r++; return r; };
       const cover = new Float64Array(n);
       for (let z = 0; z < CHAINS; z++) { const at = Array(top).fill(R.length); for (let q = 0; q < SWEEPS; q++) { for (let k = 0; k < top; k++) { cover.fill(1); for (let h = 0; h < top; h++) if (h !== k && at[h] < R.length) for (let j = 0; j < n; j++) cover[j] *= 1 - R[at[h]].S[j]; at[k] = draw(cover); if (at[k] === R.length && k > 0 && at.every((x, h) => h < k || x === R.length)) break; } if (q >= BURN) G.states.push(at.filter(r => r < R.length)); } }
-      G.rules = R; G.blind = G.states.filter(s => !s.length).length / G.states.length; G.matter = F.map(f => G.states.filter(s => s.some(r => R[r].T.some(t => t[0] === f))).length / G.states.length);
+      G.rules = R; G.blind = G.states.filter(s => !s.length).length / G.states.length; G.matter = F.map(f => G.states.filter(s => s.some(r => R[r].T.some(t => t[0] === f || f === GENRE && t[0] === NF))).length / G.states.length);
     }
-    const strength = r => { if (r.F) return r.F; const o = r.F = new Float32Array(N).fill(1); for (const [f, w] of r.T) { if (f === SOUND) for (let i = 0; i < N; i++) { if (o[i] > .001) o[i] *= Math.exp(-w * far(f, i, r.c)); } else { const t = row(f, r.c).map(v => Math.exp(-w * v)), C = E.code[f]; for (let i = 0; i < N; i++) o[i] *= t[C[i] < 0 ? 2101 : C[i]]; } } return o; };
+    const strength = r => { if (r.F) return r.F; const o = r.F = new Float32Array(N).fill(1); for (const [f, w] of r.T) { if (f === NF) { for (let i = 0; i < N; i++) if (!(E.mask[i] >> w & 1)) o[i] = 0; } else if (f === SOUND) for (let i = 0; i < N; i++) { if (o[i] > .001) o[i] *= Math.exp(-w * far(f, i, r.c)); } else { const t = row(f, r.c).map(v => Math.exp(-w * v)), C = E.code[f]; for (let i = 0; i < N; i++) o[i] *= t[C[i] < 0 ? 2101 : C[i]]; } } return o; };
     // The mean over the states: the probability that a song is covered by a rule
     let mean = null; Object.defineProperty(G, 'scores', { get() { if (mean) return mean; mean = new Float64Array(N); const U = new Map(); for (const s of G.states) { const k = s.slice().sort((a, b) => a - b).join(); U.set(k, (U.get(k) || 0) + 1); }
       const L = [...U].sort((a, b) => b[1] - a[1]).slice(0, 24), T = L.reduce((t, l) => t + l[1], 0) || 1; for (const [k, m] of L) { const s = k ? k.split(',').map(r => strength(G.rules[r])) : []; if (!s.length) continue; for (let i = 0; i < N; i++) { let u = 1; for (const o of s) u *= 1 - o[i]; mean[i] += m / T * (1 - u); } } return mean; } });
@@ -50,6 +52,7 @@ function makeTaste(E) {
     G.pick = rnd => { const s = G.states.length ? G.states[Math.floor(rnd() * G.states.length)] : []; return s.length ? strength(G.rules[s[Math.floor(rnd() * s.length)]]) : null; };
     return G;
   }
+  const TAGS = c => { const L = []; for (let g = 0; g < E.genres.length; g++) if (E.mask[c] >> g & 1) L.push(g); return L.slice(0, 5); }; // the main genres of a song: a rule can also be "any film music"
   const every = Int32Array.from({ length: N }, (_, i) => i), WHOLE = [0, 1, 3, 4, 5, 7, TEMPO, SOUND, GENRE, COUNTRY];
   const alike = c => { const R = WHOLE.map(f => f === SOUND ? null : row(f, c)); return i => { let d = 0; for (let z = 0; z < WHOLE.length; z++) { const f = WHOLE[z], w = R[z] ? R[z][E.code[f][i] < 0 ? 2101 : E.code[f][i]] : far(f, i, c); d += w > 2 ? 2 : w; } return Math.exp(-d / 4); }; };
   // Draws a liked song, and a rule of a possible taste that explains it

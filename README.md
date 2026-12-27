@@ -2,7 +2,7 @@
 
 A web page to discover music that you do not know yet, among 50,163 songs. It offers four ways to search:
 
-1. **Swipe:** say yes or no to songs, which are random at first. The page discovers which characteristics matter to you, shows them, and makes a playlist.
+1. **Swipe:** say yes or no to songs, which are random at first. The page discovers which characteristics matter to you, shows them, and makes a playlist. If you already have an idea, you can choose one kind of music first, for example film music.
 2. **Map:** choose one, two or three characteristics. Each one is a direction of the map, and every song is a point that can be played. A sidebar filters by any characteristic. A playlist can be shown on the map, and the swipe mode can show its way on it. Then the directions of the map lead the search: the app tries all the regions, and stays where the answers are yes.
 
 Two smaller entries complete them:
