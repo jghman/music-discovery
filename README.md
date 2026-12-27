@@ -89,6 +89,7 @@ A free account needs a public repository for GitHub Pages, so everybody can see 
 | `tools/random_lists.js` | Computes `random.json` again |
 | `tests/` | Tests of the page in a browser, with imitations of Deezer and YouTube |
 | `experiments/` | Simulated listeners, to measure a change of the algorithm |
+| `sitemap.xml` | Tells search engines the address of the page |
 | `AGENTS.md`, `CLAUDE.md` | The guide for AI assistants |
 | `data/song-ids.json` | The complete MusicBrainz identifier and the length of each song |
 
