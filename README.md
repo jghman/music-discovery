@@ -58,6 +58,16 @@ YouTube data may be stored for 30 days at most. The page ignores older entries, 
 
 A free account needs a public repository for GitHub Pages, so everybody can see its files.
 
+## Work on this project
+
+`main` is the public page, so do not work in it directly:
+
+1. Make a copy: `git clone https://github.com/jghman/music-discovery.git`
+2. Make a branch: `git switch -c my-change`
+3. Open the folder with your AI assistant. `AGENTS.md` tells it the goal, the decisions, the structure and the tests. Claude Code reads it by itself. With another assistant, ask it to read `AGENTS.md` first.
+4. See the page on your computer (above), and run `python3 tests/run.py`.
+5. Send the branch: `git push -u origin my-change`, and open a pull request on GitHub. The page changes when somebody merges it.
+
 ## Files
 
 | File | Content |
@@ -76,6 +86,10 @@ A free account needs a public repository for GitHub Pages, so everybody can see 
 | `review.html` | A page to check the videos |
 | `tools/find_artists.py` | The script that asks MusicBrainz for the genres and countries of the artists in `data/artist-ids.json` |
 | `tools/find_videos.py` | The script that finds the videos |
+| `tools/random_lists.js` | Computes `random.json` again |
+| `tests/` | Tests of the page in a browser, with imitations of Deezer and YouTube |
+| `experiments/` | Simulated listeners, to measure a change of the algorithm |
+| `AGENTS.md`, `CLAUDE.md` | The guide for AI assistants |
 | `data/song-ids.json` | The complete MusicBrainz identifier and the length of each song |
 
 ## Data and limits

@@ -3,3 +3,6 @@ youtube-key.txt
 *.tmp
 .DS_Store
 __pycache__/
+tests/pictures/
+experiments/results/
+node_modules/

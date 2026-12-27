@@ -1,0 +1,5 @@
+// Computes random.json again. This is necessary after a change of songs.json, labels.json or the distances in engine.js:  node tools/random_lists.js
+const fs=require('fs'),P=require('path').join(__dirname,'..')+'/',{makeEngine,NF}=require(P+'engine.js'),rd=x=>+x.toPrecision(6),out={};
+const {Worker,isMainThread,parentPort,workerData}=require('worker_threads');
+if(isMainThread){let left=2;const F=[...Array(NF).keys()];[0,1].forEach(k=>new Worker(__filename,{workerData:F.filter(f=>f%2===k)}).on('message',m=>{Object.assign(out,m);if(!--left){const K=[];for(const f of F)for(let n=5;n<=40;n++)K.push(f+':'+n);fs.writeFileSync(P+'random.json','{\n'+K.map(k=>JSON.stringify(k)+':'+JSON.stringify(out[k])).join(',\n')+'\n}\n');console.log('done',K.length)}}))}
+else{const E=makeEngine(JSON.parse(fs.readFileSync(P+'songs.json')),{},JSON.parse(fs.readFileSync(P+'labels.json')));const o={};for(const f of workerData)for(let n=5;n<=40;n++){const q=E.randomDistances(f,n);o[f+':'+n]={mean:rd(q.mean),sd:rd(q.sd),limit:rd(q.limit),h:q.h}}parentPort.postMessage(o)}
