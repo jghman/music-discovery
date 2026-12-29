@@ -38,6 +38,16 @@ The page looks up a 30-second clip of each song in the public search of [Deezer]
 
 Deezer allows only non-commercial use, and it can change or stop the service. If it does not answer, the page uses the videos below, and then colored covers.
 
+## Corrections by listeners
+
+"Something does not fit?" on a song opens a form. The listener moves only the values that are wrong. To receive the corrections without a server and without an account for the listener:
+
+1. Create a [Google Form](https://forms.google.com) with one question of the type "Paragraph". Do not collect email addresses, and do not require a sign-in.
+2. Copy the address of the form that people see. In `feedback.js`, write it in `form`, with `/formResponse` at the end instead of `/viewform`. Write the name of the question (`entry.` and a number) in `field`.
+3. Download the answers as `.csv`, and run `python3 tools/feedback.py read answers.csv`. The start of that file explains the next steps.
+
+Until then, the form opens a prepared public text on GitHub. No correction changes the catalogue without a "yes" of the owner. `corrections.json` keeps the accepted values and their source.
+
 ## Optional: YouTube videos for songs that Deezer does not have
 
 The file `videos.json` is used when it has at least 40 videos. A video starts when the visitor presses **Play**, because YouTube can show an advertisement before each video.
@@ -94,7 +104,9 @@ Open the page on the phone and add it to the home screen. It then opens like an 
 | `tools/find_artists.py` | The script that asks MusicBrainz for the genres and countries of the artists in `data/artist-ids.json` |
 | `tools/find_videos.py` | The script that finds the videos |
 | `spotify.js` | Saves a playlist in Spotify |
+| `feedback.js` | Sends the corrections of listeners |
 | `manifest.webmanifest`, `icons/` | The app on the home screen |
+| `tools/feedback.py` | Reads corrections and new measurements, and applies the accepted ones to `songs.json` |
 | `tools/find_not_songs.py` | Writes `not-songs.json` |
 | `tools/random_lists.js` | Computes `random.json` again |
 | `tests/` | Tests of the page in a browser, with imitations of Deezer and YouTube |
