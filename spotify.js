@@ -1,7 +1,7 @@
 /* Saves a playlist in the Spotify account of the user. There is no server and no secret: the user signs in on the page of Spotify (Authorization Code with PKCE).
    SPOTIFY_ID is the Client ID of the registered application. It is public. The Client Secret is not needed and must never be here.
    With "Personal" access, Spotify accepts only the owner and up to five people that the owner added. Without an ID, the page only offers the copy of the list. */
-const SPOTIFY_ID = '';
+const SPOTIFY_ID = 'a440a3abc2bd4ddeaf6350284dc8584a';
 function makeSpotify(ID, match, { ask = (...a) => fetch(...a), leave = u => location.assign(u), wait = s => new Promise(r => setTimeout(r, s * 1000)) } = {}) {
   const HOME = location.origin + location.pathname.replace(/index\.html$/, ''), KEY = 'spotify-1', WAIT = 'spotify-wait', SCOPE = 'playlist-modify-private';
   const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, put = (k, v) => { try { v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.removeItem(k); } catch {} };
