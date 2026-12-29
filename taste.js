@@ -19,10 +19,15 @@ function makeTaste(E) {
      2. A Markov chain walks through sets of the best rules. It visits each set as often as its probability given the answers (Gibbs sampling). */
   const GRID = [2, 8, 32, 128, 512], E0 = .06, E1 = .1, SPAN = 1 - E0 - E1, COST = 2.5, RULE = 1.5; // COST for each characteristic and RULE for each rule: a complicated taste needs more evidence
   const OUT = .3, KEEP = 40, BEAM = 25, TOP = 400, MOST = 4, CHAINS = 6, SWEEPS = 10, BURN = 3, ASK = .4, OPEN = .1, PROBE = .3, LATE = 20, CONFIRM = .4, NEAR = .6, JOIN = .5, POWER = 1.7;
+  // The liked songs that can start a rule: the last ones, and those that are most different from the others, so that a small taste is not forgotten
+  function centres(yes, k) {
+    if (yes.length <= k) return yes; const old = yes.slice(0, -k / 2), D = old.map(c => { const l = alike(c); let t = 0; for (const j of yes) t += l(j) ** 2; return [t, c]; }).sort((x, y) => x[0] - y[0]);
+    return [...D.slice(0, k / 2).map(x => x[1]), ...yes.slice(-k / 2)];
+  }
   function learn(yes, no) {
     const A = [...yes, ...no], n = A.length, ny = yes.length, nw = GRID.length, rnd = E.random(n * 7919 + ny * 31 + (A[n - 1] || 0)), G = { yes, no, answers: n, matter: F.map(() => 0), blind: 1, states: [], rules: [] };
     if (ny && n > 1) {
-      const all = [], C = yes.slice(-24), p1 = new Float64Array(n), V = new Float64Array((NF + 1) * nw * n);
+      const all = [], C = centres(yes, 24), p1 = new Float64Array(n), V = new Float64Array((NF + 1) * nw * n);
       // The likelihood of the answers under one rule. A yes outside the rule may belong to another rule: it has probability OUT.
       const like = (a, b, c) => { let t = 1; for (let j = 0; j < n; j++) { let s = V[a + j]; if (b >= 0) s *= V[b + j]; if (c >= 0) s *= V[c + j]; t *= j < ny ? OUT + (1 - E1 - OUT) * s : 1 - E0 - SPAN * s; } return Math.log(t + 1e-300); };
       for (const c of C) {
