@@ -40,13 +40,13 @@ Deezer allows only non-commercial use, and it can change or stop the service. If
 
 ## Corrections by listeners
 
-"Something does not fit?" on a song opens a form. The listener moves only the values that are wrong. To receive the corrections without a server and without an account for the listener:
+"Something does not fit?" on a song opens a form. The listener moves only the values that are wrong. The corrections arrive in the Google Form of the owner, whose address is in `feedback.js`. This needs no server, and no account for the listener. To use another form:
 
 1. Create a [Google Form](https://forms.google.com) with one question of the type "Paragraph". Do not collect email addresses, and do not require a sign-in.
 2. Copy the address of the form that people see. In `feedback.js`, write it in `form`, with `/formResponse` at the end instead of `/viewform`. Write the name of the question (`entry.` and a number) in `field`.
 3. Download the answers as `.csv`, and run `python3 tools/feedback.py read answers.csv`. The start of that file explains the next steps.
 
-Until then, the form opens a prepared public text on GitHub. No correction changes the catalogue without a "yes" of the owner. `corrections.json` keeps the accepted values and their source.
+Without an address in `form`, the page opens a prepared public text on GitHub instead. No correction changes the catalogue without a "yes" of the owner. `corrections.json` keeps the accepted values and their source.
 
 ## Optional: YouTube videos for songs that Deezer does not have
 

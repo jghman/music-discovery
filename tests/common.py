@@ -32,6 +32,7 @@ def go(p,share=45,down=False,limit=0,delay=.05,args=(),badmp3=False,novid=False,
     pg.route('https://cdnt-preview.dzcdn.net/**',mp);pg.route('https://cdn-images.dzcdn.net/**',lambda r:r.fulfill(body=PNG,content_type='image/png'))
     pg.route('**/iframe_api',lambda r:r.fulfill(body=YT,content_type='text/javascript'))
     code=open(os.path.join(ROOT,'spotify.js')).read();pg.route('**/spotify.js',lambda r:r.fulfill(body=re.sub(r"SPOTIFY_ID = '.*?'",f"SPOTIFY_ID = '{spid}'",code),content_type='text/javascript')) # the tests never use the real application
+    pg.route('https://docs.google.com/**',lambda r:r.abort()) # the tests never write to the real form for corrections
     if before:before(pg)
     if novid:pg.route('**/videos.json',lambda r:r.fulfill(status=404,body=''))
     pg.goto('http://localhost:8132/',wait_until='domcontentloaded');pg.wait_for_function("document.querySelector('#home>div p')&&!/Loading/.test(document.querySelector('#home>div p').textContent)",timeout=60000);pg.wait_for_timeout(500)

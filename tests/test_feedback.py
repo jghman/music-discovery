@@ -2,9 +2,11 @@
 from common import *
 import shutil,tempfile,csv
 IDX={r[0]:i for i,r in enumerate(S)};got=[];bad=[0]
-def form(pg): # an imitation of the Google Form
-    code=open(os.path.join(ROOT,'feedback.js')).read();code=re.sub(r"form: '', field: ''","form: 'https://docs.google.com/forms/d/e/TEST/formResponse', field: 'entry.1'",code);assert 'TEST' in code
+def to(pg,form,field): # another destination than the real one
+    code,n=re.subn(r"form: '.*?', field: '.*?'",f"form: '{form}', field: '{field}'",open(os.path.join(ROOT,'feedback.js')).read());assert n==1
     pg.route('**/feedback.js',lambda r:r.fulfill(body=code,content_type='text/javascript'))
+def form(pg): # an imitation of the Google Form
+    to(pg,'https://docs.google.com/forms/d/e/TEST/formResponse','entry.1')
     def take(r):
         if bad[0]:return r.abort()
         got.append(urllib.parse.parse_qs(r.request.post_data));r.fulfill(body='ok')
@@ -23,8 +25,8 @@ try:
     ck('sends only the song, the changes and the comment',set(x)=={'v','id','song','changes','comment'} and x['id']==i and set(x['changes'])=={'danceable','relaxed','voice'} and x['changes']['danceable'][1]==90)
     ck('closes, and the same song stays',not pg.evaluate("document.getElementById('fix').open") and now(pg)==i);ans(pg,1)
     pg.set_viewport_size({'width':375,'height':667});pg.click('#deck [data-fix]');pg.click('#fixm summary');pg.wait_for_timeout(200);ck('phone: no sideways scroll',pg.evaluate("(d=>d.scrollWidth<=d.clientWidth)(document.getElementById('fix'))"));pg.screenshot(path=OUT+'f3.png');pg.click('#fixx');pg.screenshot(path=OUT+'f4.png');ck('no errors '+str(errs[:2]),not errs);b.close()
-    b,pg,errs,st=go(p,share=100,args=FREE);swipe(pg);pg.evaluate("window.open=u=>{window.went=u}");pg.click('#deck [data-fix]');slide(pg,'acoustic',99);t=pg.inner_text('#fixgo');pg.click('#fixgo');pg.wait_for_timeout(200);u=pg.evaluate('window.went||""')
-    if t=='Continue on GitHub':ck('without a Google Form: a prepared text on GitHub',u.startswith('https://github.com/jghman/music-discovery/issues/new?') and '"acoustic"' in urllib.parse.unquote_plus(u))
+    b,pg,errs,st=go(p,share=100,args=FREE,before=lambda pg:to(pg,'',''));swipe(pg);pg.evaluate("window.open=u=>{window.went=u}");pg.click('#deck [data-fix]');slide(pg,'acoustic',99);ck('offers GitHub',pg.inner_text('#fixgo')=='Continue on GitHub');pg.click('#fixgo');pg.wait_for_timeout(200);u=pg.evaluate('window.went||""')
+    ck('without a Google Form: a prepared text on GitHub',u.startswith('https://github.com/jghman/music-discovery/issues/new?') and '"acoustic"' in urllib.parse.unquote_plus(u))
     b.close()
   D=tempfile.mkdtemp();os.mkdir(D+'/tools');shutil.copy(ROOT+'/songs.json',D);shutil.copy(ROOT+'/tools/feedback.py',D+'/tools');y=json.loads(json.dumps(x));y['changes']={'danceable':[1,80],'tempo':[r[11],'faster']}
   with open(D+'/a.csv','w',newline='') as f:csv.writer(f).writerows([['Time','Correction'],['1',got[0]['entry.1'][0]],['2',json.dumps(y,separators=(',',':'))]])
