@@ -81,12 +81,13 @@ Open the page on the phone and add it to the home screen. It then opens like an 
 | `index.html` | The page |
 | `engine.js` | The method: distances, detection, and recommendations |
 | `songs.json` | 50,163 songs: id, title, artist, year, voice, female voice, acoustic, electronic, aggressive, danceable, relaxed, tempo, key, mode, timbre |
-| `deezer.js` | Finds the clip of a song on Deezer |
+| `deezer.js` | Finds the clip of a song on Deezer, and listens to it first: a clip that begins with silence starts later, a very quiet clip becomes louder, and a clip without sound is not shown while swiping |
 | `lengths.json` | The length of each song in seconds, in the order of `songs.json` |
 | `taste.js` | Discovers from the answers which characteristics matter, and chooses the next song |
 | `map.js`, `map.json` | The map: its geometry, its drawing, and the places of the genres and countries |
 | `labels.json` | Genres and country of the artist of each song, and the distances between genres and between countries |
 | `random.json` | Results of 4,000 random playlists of each size, computed in advance |
+| `not-songs.json` | Tracks that are not songs, for example interviews, skits and the tuning of instruments. They are never proposed |
 | `deck.json` | 800 songs for which the script looks for a video, in order of use |
 | `videos.json` | Created by the script: the video of each song |
 | `review.html` | A page to check the videos |
@@ -94,6 +95,7 @@ Open the page on the phone and add it to the home screen. It then opens like an 
 | `tools/find_videos.py` | The script that finds the videos |
 | `spotify.js` | Saves a playlist in Spotify |
 | `manifest.webmanifest`, `icons/` | The app on the home screen |
+| `tools/find_not_songs.py` | Writes `not-songs.json` |
 | `tools/random_lists.js` | Computes `random.json` again |
 | `tests/` | Tests of the page in a browser, with imitations of Deezer and YouTube |
 | `experiments/` | Simulated listeners, to measure a change of the algorithm |

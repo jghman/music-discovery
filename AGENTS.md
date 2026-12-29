@@ -11,7 +11,7 @@ The page discovers the niche that a listener looks for, even when the listener c
 1. **`main` is the public page.** GitHub publishes it at <https://jghman.github.io/music-discovery/> about one minute after each push. Work in a branch and open a pull request, except if the owner of the repository (jghman) says otherwise.
 2. **No secrets.** The repository is public. Never add `youtube-key.txt`, a key, a password or a token, and never print them. No personal data either. The Spotify **Client ID** in `spotify.js` is public and may be there. The **Client Secret** is not needed and must never be there.
 3. **No server and no build step.** Everything runs in the browser, with plain JavaScript and without libraries. No artificial intelligence model is called.
-4. **Do not write generated files by hand:** `songs.json`, `labels.json`, `random.json`, `map.json`, `lengths.json`, `deck.json`. All lists of songs have the same order as `songs.json`. After a change of `songs.json`, `labels.json` or a distance in `engine.js`, run `node tools/random_lists.js`. The original files for `songs.json` and `labels.json` are not here: ask the owner.
+4. **Do not write generated files by hand:** `songs.json`, `labels.json`, `random.json`, `map.json`, `lengths.json`, `deck.json`, `not-songs.json` (`tools/find_not_songs.py`). All lists of songs have the same order as `songs.json`. After a change of `songs.json`, `labels.json` or a distance in `engine.js`, run `node tools/random_lists.js`. The original files for `songs.json` and `labels.json` are not here: ask the owner.
 
 ## Decisions of the owner
 
@@ -33,7 +33,7 @@ Do not reverse these without asking.
 | `engine.js` | `makeEngine(rows, ready, labels)`: codes, distances, playlist analysis (`detect`, `recommend`) |
 | `taste.js` | `makeTaste(E)`: `learn(yes, no)`, `next(...)`, `harvest(...)`, `expect(...)`, `parts(list)`. The swipe algorithm |
 | `map.js` | Geometry and drawing of the map |
-| `deezer.js` | Search of clips |
+| `deezer.js` | Search of clips. `listen(c)` corrects the start and the loudness of a clip in the memory of the browser, and marks a clip without sound (`silent`). Clips are never stored |
 | `spotify.js` | Saves a playlist in the Spotify account of the user, with the sign-in for browser apps (PKCE) |
 | `index.html` | Page, styles and all the interface code. State: `st` playlist, `sw` swipe, `mp` map, `sm` map in the swipe, `wi` characteristics |
 

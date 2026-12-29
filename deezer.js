@@ -36,8 +36,36 @@ function makeDeezer(ask) {
     }
     return best && { url: best.preview, page: best.link, img: best.album?.cover_big || best.album?.cover_medium || '', title: best.title, artist: best.artist.name, sec: best.duration };
   }
+  /* Listens to a clip before the user does. A clip that begins with near silence starts later, a very quiet clip becomes louder, and silent is true when there is almost nothing to hear.
+     The sound stays in the memory of the browser for the last clips only. If anything fails, the clip is played as it is. */
+  const kept = [];
+  async function listen(c) {
+    try {
+      const r = await fetch(c.url, { signal: AbortSignal.timeout(4000) }); if (!r.ok) return c; let file = await r.blob();
+      const w = await new OfflineAudioContext(2, 1, 44100).decodeAudioData(await file.arrayBuffer()), { silent, start, gain } = level(w); c.silent = silent;
+      if (start || gain > 1) file = wav(w, start, gain);
+      c.from = c.url; c.url = URL.createObjectURL(file); kept.push(c); if (kept.length > 10) { const o = kept.shift(); URL.revokeObjectURL(o.url); o.url = o.from; }
+    } catch {}
+    return c;
+  }
+  function level(w) { // the loudness of each half second, in decibels
+    const X = Array.from({ length: w.numberOfChannels }, (_, k) => w.getChannelData(k)), n = Math.floor(w.sampleRate / 2), D = []; let peak = 1e-6;
+    for (let s = 0; (s + 1) * n <= w.length; s++) { let e = 0; for (const x of X) for (let k = s * n; k < (s + 1) * n; k++) { const v = x[k]; e += v * v; if (v > peak) peak = v; else if (-v > peak) peak = -v; } D.push(e / n / X.length); }
+    if (!D.length) return { silent: false, start: 0, gain: 1 };
+    const db = e => 10 * Math.log10(e + 1e-12), mean = L => L.reduce((a, b) => a + b, 0) / L.length, all = db(mean(D)), first = D.findIndex(e => db(e) > all - 8) / 2;
+    const start = first >= 2 ? Math.min(first - .5, Math.max(0, D.length / 2 - 12)) : 0, now = db(mean(D.slice(Math.floor(start * 2))));
+    const gain = now < -25 ? Math.min(10 ** ((-20 - now) / 20), 2 / peak, 16) : 1; // at most twice over the limit; wav() makes the peaks soft
+    return { silent: db(Math.max(...D)) < -45, start, gain: Math.max(1, gain) };
+  }
+  function wav(w, start, gain) {
+    const C = w.numberOfChannels, a = Math.floor(start * w.sampleRate), n = w.length - a, b = new DataView(new ArrayBuffer(44 + n * C * 2)), text = (p, t) => { for (let k = 0; k < t.length; k++) b.setUint8(p + k, t.charCodeAt(k)); };
+    text(0, 'RIFF'); b.setUint32(4, 36 + n * C * 2, true); text(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, C, true); b.setUint32(24, w.sampleRate, true); b.setUint32(28, w.sampleRate * C * 2, true); b.setUint16(32, C * 2, true); b.setUint16(34, 16, true); text(36, 'data'); b.setUint32(40, n * C * 2, true);
+    const o = new Int16Array(b.buffer, 44), fade = w.sampleRate / 5;
+    for (let c = 0; c < C; c++) { const x = w.getChannelData(c); for (let k = 0; k < n; k++) { let v = x[a + k] * gain, u = Math.abs(v); if (u > .8) { u = .8 + .19 * Math.tanh((u - .8) / .19); v = v < 0 ? -u : u; } if (start && k < fade) v *= k / fade; o[k * C + c] = v * 32767; } }
+    return new Blob([b.buffer], { type: 'audio/wav' });
+  }
   // The clip, or null when Deezer does not have the song. An error means that Deezer did not answer.
-  return { pick, lead, plain, async find(song, sec) {
+  return { pick, lead, plain, listen, async find(song, sec) {
     const a = lead(song.artist), t = plain(song.title);
     return pick(await ask(`artist:"${a}" track:"${t}"`), song, sec) || pick(await ask(`${a} ${t}`), song, sec);
   } };

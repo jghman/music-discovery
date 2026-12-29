@@ -14,7 +14,7 @@ byt={}
 def key(x):return re.sub(r'\W+','',x.lower())
 for i,r in enumerate(S):byt.setdefault(key(r[2]+r[1]),i)
 def has(i,share):return int(hashlib.md5(S[i][0].encode()).hexdigest(),16)%100<share
-def go(p,share=45,down=False,limit=0,delay=.05,args=(),badmp3=False,novid=False,spid='',before=None):
+def go(p,share=45,down=False,limit=0,delay=.05,args=(),badmp3=False,novid=False,spid='',before=None,mp3=None):
     b=p.chromium.launch(args=list(args));c=b.new_context(viewport={'width':1200,'height':900});pg=c.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));st={'q':0,'lim':limit,'bad':0}
     def dz(r):
         if down:return r.abort()
@@ -28,7 +28,7 @@ def go(p,share=45,down=False,limit=0,delay=.05,args=(),badmp3=False,novid=False,
     pg.route('https://api.deezer.com/**',dz)
     def mp(r):
         if badmp3:st['bad']+=1;return r.fulfill(status=403,body='no')
-        r.fulfill(body=wav,content_type='audio/wav')
+        i=int(re.search(r'/(\d+)\.mp3',r.request.url)[1]);r.fulfill(body=mp3(i) if mp3 else wav,content_type='audio/wav',headers={'access-control-allow-origin':'*'})
     pg.route('https://cdnt-preview.dzcdn.net/**',mp);pg.route('https://cdn-images.dzcdn.net/**',lambda r:r.fulfill(body=PNG,content_type='image/png'))
     pg.route('**/iframe_api',lambda r:r.fulfill(body=YT,content_type='text/javascript'))
     code=open(os.path.join(ROOT,'spotify.js')).read();pg.route('**/spotify.js',lambda r:r.fulfill(body=re.sub(r"SPOTIFY_ID = '.*?'",f"SPOTIFY_ID = '{spid}'",code),content_type='text/javascript')) # the tests never use the real application

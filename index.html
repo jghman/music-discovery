@@ -241,7 +241,7 @@ const agree=()=>pt&&!st.part&&pt.W0,both=()=>pt&&!st.part&&!pt.W0,sides=found=>p
 const listScores=(found=st.mode==='found')=>{if(!both())return E.scores(sim,found?agree()||(hyp?hyp.weights:EQ):weights());const [a,b]=sides(found);return a.map((x,i)=>-Math.min(x,b[i]))};
 // The proposals for the playlist. With two parts, they alternate according to the sizes of the parts.
 function proposals(k,found){
-  if(!both())return E.best(listScores(found),st.list,k);const Q=sides(found??st.mode==='found').map(x=>E.best(x.map(v=>-v),st.list,k)),n=pt.L.map(L=>L.length),at=[0,0],out=new Set();
+  const skip=[...st.list,...NOT];if(!both())return E.best(listScores(found),skip,k);const Q=sides(found??st.mode==='found').map(x=>E.best(x.map(v=>-v),skip,k)),n=pt.L.map(L=>L.length),at=[0,0],out=new Set();
   while(out.size<k){const z=(at[0]+.5)/n[0]<=(at[1]+.5)/n[1]?0:1;if(Q[z][at[z]]==null)break;out.add(Q[z][at[z]++])}return [...out];
 }
 // The words for some songs: the tag that describes most of them, then the one that describes most of the others. Fine genres count more than broad ones.
@@ -357,7 +357,7 @@ function toggle(){
 function silence(){want=false;playing=false;knob();au.pause();try{player?.stopVideo?.()}catch{}}
 async function look(i){ // the clip of a song, or null. Two failures in a row: go on without Deezer
   if(found.has(i))return found.get(i);if(!deezer)return null;const s=E.songs[i];
-  for(let k=0;;k++)try{const c=await deezer.find(s,len?.[i]);fails=0;found.set(i,c);return c}catch(e){if(e.message==='limit'&&k<3){await new Promise(r=>setTimeout(r,1500));continue}if(e.message!=='limit'&&++fails>1&&deezer){deezer=null;toast('Deezer does not answer. The page goes on without its sound.')}if(k<1&&deezer)continue;return null}
+  for(let k=0;;k++)try{let c=await deezer.find(s,len?.[i]);fails=0;if(c)c=await deezer.listen(c);found.set(i,c);return c}catch(e){if(e.message==='limit'&&k<3){await new Promise(r=>setTimeout(r,1500));continue}if(e.message!=='limit'&&++fails>1&&deezer){deezer=null;toast('Deezer does not answer. The page goes on without its sound.')}if(k<1&&deezer)continue;return null}
 }
 /* Swiping can start from another mode. Then the songs come from the part of the catalogue nearest to the playlist, with its weights, or to the chosen characteristics.
    The answers decide within this part. Songs that were shown or cannot be heard leave it, and the next nearest ones enter. */
@@ -389,14 +389,16 @@ const steer=()=>sm.on&&ML?layoutOf(sm.F.slice(),true):null; // with the map open
 const learnt=(yes,no,log)=>{if(!yes.length&&!no.length)return null;const R=log.length>70?new Set(log.slice(-70).map(l=>l[0])):null,c=a=>R?a.filter(i=>R.has(i)):a;return TS.learn(c(yes),c(no))}; // what matters to the listener, from the last 70 answers
 async function seek(yes,no,log,on=()=>true){ // the next song that can be heard
   const m=learnt(yes,no,log);let n;
-  for(let k=0;k<12&&on();k++){const F=turnOf(field(yes,no),yes,no),film=!deezer&&clips?pool(yes,no).filter(i=>!F||F.includes(i)):null,only=film?.length?film:F,S=F&&new Set(F),kn=film?.length?[]:S?known.filter(i=>S.has(i)):known;const R=n=>Math.floor(Math.random()*n),x=TS.next(m,{log,map:steer(),gap:ML.gap,draw:()=>kn.length>9&&Math.random()<.4?kn[R(kn.length)]:only?only[R(only.length)]:E.anyGenre(Math.random),bar:new Set([...yes,...no,...broken]),near:new Set(log.slice(-6).map(l=>E.songs[l[0]].key)),only,rnd:Math.random});n=x||{song:only?.length?only[R(only.length)]:R(E.songs.length),guided:false};if(!deezer)break;if(await look(n.song)||clips?.has(n.song))break;if(!deezer){k=0;continue}broken.add(n.song)}
+  for(let k=0;k<12&&on();k++){const F=turnOf(field(yes,no),yes,no),film=!deezer&&clips?pool(yes,no).filter(i=>!F||F.includes(i)):null,only=film?.length?film:F,S=F&&new Set(F),kn=film?.length?[]:S?known.filter(i=>S.has(i)):known;const R=n=>Math.floor(Math.random()*n),x=TS.next(m,{log,map:steer(),gap:ML.gap,draw:()=>kn.length>9&&Math.random()<.4?kn[R(kn.length)]:only?only[R(only.length)]:E.anyGenre(Math.random),bar:new Set([...yes,...no,...broken]),near:new Set(log.slice(-6).map(l=>E.songs[l[0]].key)),only,rnd:Math.random});n=x||{song:only?.length?only[R(only.length)]:R(E.songs.length),guided:false};if(!deezer)break;const c=await look(n.song);if(c&&!c.silent||!c&&clips?.has(n.song))break;if(!deezer){k=0;continue}broken.add(n.song)}
   return n&&{song:n.song,guided:n.guided,model:m};
 }
 function prepare(){ // while the visitor listens, find the next song for both answers
   const i=sw.now,t=turn,g=sw.guided,a={i,t},on=w=>()=>turn===t||a.use===w;ahead=a;if(!deezer)return;
   setTimeout(()=>{if(turn!==t)return;a.no=seek(sw.yes,[...sw.no,i],[...sw.log,[i,0,g]],on('no'));setTimeout(()=>{if(turn===t)a.yes=seek([...sw.yes,i],sw.no,[...sw.log,[i,1,g]],on('yes'))},120)},250);
 }
+let NOT=[]; // tracks that are not songs: interviews, skits, tuning. They are never proposed
 async function loadClips(){
+  try{const r=await fetch('not-songs.json');if(r.ok){NOT=(await r.json()).map(k=>E.byId.get(k)).filter(i=>i!=null);NOT.forEach(i=>broken.add(i))}}catch{}
   try{const r=await fetch('lengths.json');if(r.ok)len=await r.json()}catch{}
   try{const r=await fetch('videos.json');if(!r.ok)return;const v=await r.json(),m=new Map(),now=Date.now();for(const [k,e] of Object.entries(v)){const i=E.byId.get(k);if(i!=null&&e.v&&now-Date.parse(e.d)<=30*864e5)m.set(i,e)}if(m.size>=40)clips=m}catch{}}
 function api(){return api.p||=new Promise((ok,no)=>{if(self.YT?.Player)return ok();self.onYouTubeIframeAPIReady=ok;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=no;document.head.append(s);setTimeout(no,9000)})}
@@ -420,7 +422,7 @@ async function film(i,c){
     onStateChange:e=>{if(mode==='film'){playing=e.data===1||e.data===3;knob()}},
     onError:()=>{if(mode==='film'&&sw.now!=null)lost(sw.now)}}});
 }
-const usedNow=()=>[...sw.yes,...sw.no];
+const usedNow=()=>[...sw.yes,...sw.no,...NOT];
 function think(){model=learnt(sw.yes,sw.no,sw.log)}
 function deal(n){sw.now=n.song;sw.guided=n.guided;model=n.model;busy=false;card();save()}
 async function go(ready){ // the next card. ready: a search that began while the last song played
@@ -519,7 +521,7 @@ function showWish(){
   $('wmore').textContent=wall?'Fewer characteristics':'More characteristics';$('wmore').setAttribute('aria-expanded',wall);$('wclear').disabled=!Object.keys(wi).length;
   const T=target(),any=Object.keys(T).length;$('next4').hidden=$('swipe4').hidden=!any;
   if(!any)$('tr4').innerHTML=empty('Move a slider, or choose one of the ideas above.');
-  else{const L=E.best(E.wish(T),[],100).filter(i=>E.fits(i,T));if(page4*10>=L.length)page4=0;$('next4').hidden=L.length<=10;$('swipe4').hidden=L.length<20;$('tr4').innerHTML=!L.length?empty('No song has this genre and this country. Try another combination.'):L.slice(page4*10,page4*10+10).map(i=>track(i,facts(i)+' · '+E.code[8][i]+' bpm')).join('')}
+  else{const L=E.best(E.wish(T),NOT,100).filter(i=>E.fits(i,T));if(page4*10>=L.length)page4=0;$('next4').hidden=L.length<=10;$('swipe4').hidden=L.length<20;$('tr4').innerHTML=!L.length?empty('No song has this genre and this country. Try another combination.'):L.slice(page4*10,page4*10+10).map(i=>track(i,facts(i)+' · '+E.code[8][i]+' bpm')).join('')}
   save();
 }
 $('wishes').oninput=e=>{const k=e.target.id.slice(2);if(!E||!k)return;if(e.target.value==='')delete wi[k];else wi[k]=k==='country'?e.target.value:+e.target.value;page4=0;showWish()};
