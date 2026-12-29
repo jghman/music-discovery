@@ -58,6 +58,12 @@ YouTube data may be stored for 30 days at most. The page ignores older entries, 
 
 A free account needs a public repository for GitHub Pages, so everybody can see its files.
 
+## On the phone, and Spotify
+
+Open the page on the phone and add it to the home screen. It then opens like an app, and the last search stays on the phone.
+
+"Export to Spotify" saves a private playlist directly, when `SPOTIFY_ID` in `spotify.js` contains the Client ID of an application from the [Spotify dashboard](https://developer.spotify.com/dashboard). The application needs the redirect address `https://jghman.github.io/music-discovery/` and the Web API. With "Personal" access, only the owner, who must have Spotify Premium, and up to five people that the owner adds under User Management can use it. Everybody else can copy the list.
+
 ## Work on this project
 
 `main` is the public page, so do not work in it directly:
@@ -86,6 +92,8 @@ A free account needs a public repository for GitHub Pages, so everybody can see 
 | `review.html` | A page to check the videos |
 | `tools/find_artists.py` | The script that asks MusicBrainz for the genres and countries of the artists in `data/artist-ids.json` |
 | `tools/find_videos.py` | The script that finds the videos |
+| `spotify.js` | Saves a playlist in Spotify |
+| `manifest.webmanifest`, `icons/` | The app on the home screen |
 | `tools/random_lists.js` | Computes `random.json` again |
 | `tests/` | Tests of the page in a browser, with imitations of Deezer and YouTube |
 | `experiments/` | Simulated listeners, to measure a change of the algorithm |

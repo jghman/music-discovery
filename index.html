@@ -4,6 +4,7 @@
 <title>What unites your songs?</title>
 <meta name="description" content="Discover music that you do not know yet. Swipe yes or no on songs, or explore 50,000 songs on a map. The page finds what matters to you and makes a playlist. Free, without an account.">
 <link rel="canonical" href="https://jghman.github.io/music-discovery/">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png"><meta name="theme-color" content="#0f1012"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Music discovery"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta property="og:type" content="website"><meta property="og:title" content="What unites your songs? Music discovery"><meta property="og:description" content="Discover music that you do not know yet. Swipe yes or no on songs, or explore 50,000 songs on a map. The page finds what matters to you and makes a playlist. Free, without an account."><meta property="og:url" content="https://jghman.github.io/music-discovery/">
 <meta name="claude:search" content="A music discovery demo that looks like a dark streaming app, with a home page and three ways to find songs you do not know: add a playlist, swipe yes or no on songs, or choose characteristics such as tempo, year and voice. It searches 50,000 songs. Also: music recommender, playlist explainer, song finder.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
@@ -127,14 +128,18 @@ button{min-height:44px;border:0;background:none;cursor:pointer;border-radius:8px
   <div class="box" id="here"></div></section>
 
 <style>
+#spd{display:grid;gap:12px;margin-top:10px}#spd label{display:grid;gap:6px;color:var(--soft);font-size:15px}#spn{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid #454b56;border-radius:10px;padding:11px 12px}#spa{margin-top:12px}#spa summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--soft)}#spa summary[hidden]{display:none}#spa summary::before{content:'›';margin-right:8px;font-size:20px}#spa[open] summary::before{transform:rotate(90deg)}
 #spot{background:var(--up);color:var(--ink);border:0;border-radius:16px;padding:20px;width:min(460px,calc(100vw - 24px));max-height:90vh;overflow:auto}#spot::backdrop{background:#000b}#spot p,#spot ol{margin:10px 0}#spot ol{padding-left:22px;list-style:decimal}#spot li{margin:6px 0}#spot textarea{width:100%;box-sizing:border-box;font:14px/1.5 inherit;font-family:inherit;background:var(--bg);color:var(--ink);border:0;border-radius:10px;padding:10px;resize:vertical}#spot a.go{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:99px;text-decoration:none}
 #toast{position:fixed;z-index:9;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-weight:600;border-radius:99px;padding:12px 20px;box-shadow:0 8px 30px #000a;max-width:90vw;width:max-content;text-align:center}
 footer{padding:8px 0 28px;color:var(--soft)}footer summary{font-weight:600;cursor:pointer;min-height:44px;display:flex;align-items:center}footer>details>div{display:grid;gap:24px 40px;padding-top:8px}@media(min-width:760px){footer>details>div{grid-template-columns:1fr 1fr}}footer p{max-width:64ch;margin-top:8px}footer h2{color:var(--ink)}
 .barr{display:grid;grid-template-columns:minmax(0,1fr) 92px 40px;gap:10px;align-items:center;margin-top:8px}.barr i{display:block;height:8px;border-radius:9px;background:linear-gradient(90deg,var(--hot) var(--w),var(--up) var(--w))}
 </style>
-<dialog id="spot" aria-labelledby="spoth"><h2 id="spoth">Export to Spotify</h2><p id="spotm" role="status"></p><textarea id="spott" rows="5" readonly aria-label="The songs of the playlist"></textarea>
+<dialog id="spot" aria-labelledby="spoth"><h2 id="spoth">Export to Spotify</h2>
+<div id="spd" hidden><label>Name of the playlist<input id="spn" maxlength="90" autocomplete="off"></label><div class="row"><button class="go" id="sps">Save to Spotify</button><button class="text" id="spf">Disconnect Spotify</button></div><p id="spr" role="status"></p></div>
+<details id="spa"><summary>Another way: copy the list</summary><p id="spotm" role="status"></p><textarea id="spott" rows="5" readonly aria-label="The songs of the playlist"></textarea>
 <ol><li>Open Tune My Music. This free service is separate from this page.</li><li>Paste the list there.</li><li>Choose Spotify, sign in, and start the transfer.</li></ol>
-<div class="row"><a class="go" href="https://www.tunemymusic.com/transfer/freetext-to-spotify" target="_blank" rel="noopener">Open Tune My Music</a><button class="text" id="spotc">Copy again</button><button class="text" id="spotx">Close</button></div></dialog>
+<div class="row"><a class="go" href="https://www.tunemymusic.com/transfer/freetext-to-spotify" target="_blank" rel="noopener">Open Tune My Music</a><button class="text" id="spotc">Copy again</button></div></details>
+<div class="row"><button class="text" id="spotx">Close</button></div></dialog>
 <p id="toast" role="status" hidden></p>
 <footer><details><summary>About this demo</summary><div>
   <section><h2>How it works</h2>
@@ -142,14 +147,14 @@ footer{padding:8px 0 28px;color:var(--soft)}footer summary{font-weight:600;curso
     <p>The more unusual the agreement, the more weight a characteristic receives. Sharing something rare counts more than sharing something common, and up to 30% of the songs may be intruders.</p>
     <p>In the swipe mode, the first songs are random. You can also choose one kind of music, and then only such songs appear. Then the page describes your taste as a few separate rules, for example "jazz" or "slow, with a female voice". It compares thousands of rules with all your answers, and different rules can have different reasons, so your tastes are never averaged. The key of a song does not count here, because nobody looks for a key without knowing it; you can explore it on the map. It plays a song that fits one probable description, or a question: the song whose answer says most about your taste. Now and then it plays a random song, to find another taste. The number of songs that should fit you is an estimate, adjusted with simulated listeners. There is no artificial intelligence model behind this: it is statistics, and it runs in your browser. With the map open, the page also tries all the regions of the map. When at least 7 of the last 8 guesses are accepted, the playlist is ready. Only songs that can be heard are shown while swiping, but the playlist can contain any song. The 30-second clips and the covers of the albums come from Deezer. If Deezer does not have a song, a YouTube video can appear instead. Both services receive the request of your browser, under their own terms and privacy policies. In the characteristics mode, the page finds the songs nearest to the chosen values.</p><p>On the map, you can filter by any characteristic, and see a playlist or the way of your swipe. The distance along a line is the share of the catalogue between two songs, except for the tempo, which has a logarithmic scale. The key is a circle. Genre and country are planes when there is room: there, the order of the distances agrees with the original one with a rank correlation of 0.81 and 0.76, against 0.58 and 0.54 on a line.</p>
     <p>The songs that you gave are never recommended as new, but other songs by the same artists can appear. Each group of ten has one song per artist. The color of each cover comes from the sound of the song.</p>
-    <p>There is no user profile. Each search uses only the songs, answers and values of that search, and everything is forgotten when you close the page.</p></section>
+    <p>There is no user profile. Each search uses only the songs, answers and values of that search, and everything is forgotten when you close the page. If you add the page to the home screen of your phone, the last search stays on the phone until you start a new one. If you save a playlist to Spotify, the page receives only the permission to create and change private playlists. This permission is kept on your device until you choose Disconnect.</p></section>
   <section><h2>How often the expected characteristic is the strongest</h2><div id="bars"></div><p>200 random lists of ten songs per case. The country, tempo, key and minor lists contain two intruders. Examples 1 to 5 were selected among random draws because the detection works for them.</p></section>
   <p>Song data: <a href="https://acousticbrainz.org">AcousticBrainz</a> sample of 2022 (public domain, CC0), 50,163 songs. The values are automatic estimates and can be wrong. The year may be that of a reissue. Genres and countries: <a href="https://musicbrainz.org">MusicBrainz</a> contributors, tags under CC BY-NC-SA 3.0, completed with the labels of the music files. The language of the lyrics is not included yet.</p>
 </div></details></footer>
 </div>
 
 <script src="engine.js"></script>
-<script src="deezer.js"></script>
+<script src="deezer.js"></script><script src="spotify.js"></script>
 <script src="map.js"></script>
 <script src="taste.js"></script>
 <script>
@@ -304,9 +309,34 @@ $('facets').oninput=()=>{st.mine=FACETS.map((_,k)=>+$('w'+k).value);st.mode='min
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(shown.map(i=>E.songs[i].artist+' - '+E.songs[i].title).join('\n'));toast('Copied')}catch{toast('Copying was not allowed here')}};
 finder('f1',i=>{tab='own';setList([i])},()=>[]);finder('f2',i=>setList([...st.list,i],'','own'),()=>st.list);
 
-/* Export: Spotify lets a new application serve only five people, so the list goes through a transfer service that reads "artist - title" lines. */
+/* Export. With a Spotify ID (spotify.js), the page saves the playlist in the account of the user. The copy of the list for a transfer service stays for everybody else. */
+const SPO=makeSpotify(SPOTIFY_ID,makeDeezer(()=>[]));let spL=[],spBusy=false;
 async function spotCopy(){try{await navigator.clipboard.writeText($('spott').value);$('spotm').textContent='The list is copied.'}catch{$('spotm').textContent='Select the list and copy it.';$('spott').select()}}
-document.querySelectorAll('[data-spot]').forEach(b=>b.onclick=()=>{const L=b.dataset.spot==='3'?mine3:shown;if(!L.length)return toast('The playlist is empty');$('spott').value=L.map(i=>E.songs[i].artist+' - '+E.songs[i].title).join('\n');au.pause();$('spot').showModal();$('spott').scrollTop=0;spotCopy().then(()=>$('spott').scrollTop=0)});
+const SPERR={refused:'You did not allow the access, so nothing was saved.',signin:'The sign-in did not work. Please try again.',access:'Spotify did not allow this. The owner of this app must add your Spotify account in the Spotify dashboard (User Management) and must have Spotify Premium.',busy:'Spotify accepts no more requests at the moment. Please try again later.',storage:'Your browser does not let this page keep the list during the sign-in.',server:'Spotify did not answer correctly. Please try again.'};
+function spotName(L){const t=tagsOf(L).slice(0,2).map(kindName).join(', ')||'mixed';return `${Cap(t)} (music discovery, ${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'})})`}
+function spotOpen(L,name){
+  spL=L;$('spott').value=L.map(i=>E.songs[i].artist+' - '+E.songs[i].title).join('\n');au.pause();$('spd').hidden=!SPO.ready;$('spa').open=!SPO.ready;$('spa').querySelector('summary').hidden=!SPO.ready;$('spn').value=name||spotName(L);$('spr').textContent=SPO.on()?'':'Spotify asks you to sign in the first time. The playlist will be private.';$('spf').hidden=!SPO.on();$('spotm').textContent='';
+  if(!$('spot').open)$('spot').showModal();$('spott').scrollTop=0;if(!SPO.ready)spotCopy().then(()=>$('spott').scrollTop=0);
+}
+async function spotSave(){
+  if(spBusy||!spL.length)return;const L=spL,name=$('spn').value.trim()||spotName(L),say=t=>$('spr').textContent=t;
+  spBusy=true;$('sps').disabled=true;
+  try{
+    if(!SPO.on()){say('Opening Spotify …');save();await SPO.connect({ids:L.map(id),name,hash:location.hash});return}
+    say('Looking for the songs …');const r=await SPO.save(name,L.map(i=>({title:E.songs[i].title,artist:E.songs[i].artist,sec:len?.[i]||0})),n=>say(`Looking for the songs: ${n} of ${L.length}`));
+    if(!r.n)say('Spotify does not have these songs, so no playlist was made.');
+    else $('spr').innerHTML=`<b>Saved: ${count(r.n,'song')} in a new private playlist.</b> <a href="${esc(r.url)}" target="_blank" rel="noopener">Open it in Spotify</a>${r.missing.length?`<br><span class="soft">Not found: ${r.missing.map(s=>esc(s.artist+' – '+s.title)).join('; ')}</span>`:''}`;
+  }catch(e){say(SPERR[e.kind]||SPERR.server)}
+  finally{spBusy=false;$('sps').disabled=false;$('spf').hidden=!SPO.on()}
+}
+async function spotBack(){ // the user returns from the sign-in: the page continues where it was
+  const r=await SPO.back();if(!r)return;const L=r.job?ix(r.job.ids):[];if(!L.length)return toast(SPERR[r.error?.kind]||SPERR.signin);
+  if(r.job.hash&&r.job.hash!==location.hash){location.hash=r.job.hash;await new Promise(f=>setTimeout(f,80))}
+  spotOpen(L,r.job.name);if(r.error)$('spr').textContent=SPERR[r.error.kind]||SPERR.server;else spotSave();
+}
+document.querySelectorAll('[data-spot]').forEach(b=>b.onclick=()=>{const L=b.dataset.spot==='3'?mine3:shown;if(!L.length)return toast('The playlist is empty');spotOpen(L.slice())});
+$('sps').onclick=spotSave;$('spf').onclick=()=>{SPO.forget();$('spf').hidden=true;$('spr').textContent='Disconnected. This device keeps no access to your Spotify account.'};
+$('spa').ontoggle=()=>{if($('spa').open&&SPO.ready)spotCopy()};
 $('spotc').onclick=spotCopy;$('spotx').onclick=()=>$('spot').close();$('spot').onclick=e=>{if(e.target===$('spot'))$('spot').close()};
 
 /* ---------- 2. swipe ---------- */
@@ -572,7 +602,9 @@ $('zin').onclick=()=>MV.zoom(1.7);$('zout').onclick=()=>MV.zoom(1/1.7);$('zall')
 /* ---------- memory and start ---------- */
 const id=i=>i==null?null:E.songs[i].id,ix=a=>(Array.isArray(a)?a:[]).map(x=>E.byId.get(x)).filter(i=>i!=null);
 const plain=()=>({ids:st.list.map(id),how:st.how,name:st.name,mode:st.mode,mine:st.mine,part:st.part||0,txt:$('txt').value,tab,panel,auto,wi,map:{F:mp.F,flat:mp.flat,G:mp.G,sel:id(mp.sel),flt:mp.flt,side:mp.side,own:mp.own?.map(id),how:mp.how},way:sm,sw:{yes:sw.yes.map(id),no:sw.no.map(id),log:sw.log.map(l=>[id(l[0]),l[1],l[2]]),now:id(sw.now),guided:sw.guided,step:sw.step,inc:sw.inc,kind:sw.kind||'',from:sw.from}});
-function save(){if(E)try{sessionStorage.setItem('unite-songs-5',JSON.stringify(plain()))}catch{}}
+// A browser tab forgets everything when it closes. The app on the home screen of a phone is closed by the system all the time, so there the last search stays on the device.
+const APP=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true,BOX=()=>APP?localStorage:sessionStorage;
+function save(){if(E)try{BOX().setItem('unite-songs-5',JSON.stringify(plain()))}catch{}}
 async function start(hot){
   route();const lead=document.querySelector('#home>div p'),keep=lead.textContent;
   try{
@@ -583,11 +615,11 @@ async function start(hot){
   lead.textContent=keep;byKey=new Map();byPair=new Map();E.songs.forEach((s,i)=>{s.t=norm(s.title);if(!byKey.has(s.key))byKey.set(s.key,[]);byKey.get(s.key).push(i);const k=clean(s.artist)+'|'+clean(s.title);if(!byPair.has(k))byPair.set(k,i)});
   try{for(const k of ['unite-songs','unite-songs-2','unite-songs-3','unite-songs-4'])localStorage.removeItem(k)}catch{} // earlier versions kept answers
   known=FAMOUS.flatMap(n=>byKey.get(norm(n))||[]);
-  let s=hot&&hot.ids?hot:null;if(!s)try{s=JSON.parse(sessionStorage.getItem('unite-songs-5'))}catch{}
+  let s=hot&&hot.ids?hot:null;if(!s)try{s=JSON.parse(BOX().getItem('unite-songs-5'))}catch{}
   if(s){const ok=s.mine&&s.mine.length===NF;st={list:ix(s.ids),how:s.how||'',name:s.name||'own',mode:s.mode==='mine'&&!ok?'found':s.mode||'found',mine:ok?s.mine:null,part:[1,2].includes(s.part)?s.part:0};tab=s.tab==='own'?'own':'rec';panel=!!s.panel;if(s.txt&&!$('txt').value)$('txt').value=s.txt;if(s.wi)wi=s.wi;if(s.map?.F?.length&&s.map.F.every(f=>f>=0&&f<NF))mp={extra:[],flt:s.map.flt||{},side:!!s.map.side,own:s.map.own?.length?ix(s.map.own):null,how:s.map.how||'',F:s.map.F.slice(0,3),flat:!!s.map.flat,G:(s.map.G||[]).filter(n=>GO.includes(n)).slice(0,3),sel:E.byId.get(s.map.sel)??null};if(s.way?.F?.length)sm={on:!!s.way.on,F:s.way.F.slice(0,2)};auto=s.auto!==false;$('auto').checked=auto;
     if(s.sw){const y=ix(s.sw.yes);sw={yes:y,no:ix(s.sw.no),log:(s.sw.log||[]).map(l=>[E.byId.get(l[0]),l[1],l[2]]).filter(l=>l[0]!=null),now:E.byId.get(s.sw.now)??null,guided:!!s.sw.guided,step:y.length>2&&s.sw.step===2?2:1,inc:s.sw.inc!==false,kind:GO.includes(s.sw.kind)?s.sw.kind:'',from:['list','wish','map','filter'].includes(s.sw.from)?s.sw.from:''}}}
   await loadClips();
-  analyse();route();window.claude?.hot?.snapshot?.(plain);
+  analyse();route();window.claude?.hot?.snapshot?.(plain);await spotBack();
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start();
 }

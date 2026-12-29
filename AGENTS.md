@@ -9,7 +9,7 @@ The page discovers the niche that a listener looks for, even when the listener c
 ## Rules that must not be broken
 
 1. **`main` is the public page.** GitHub publishes it at <https://jghman.github.io/music-discovery/> about one minute after each push. Work in a branch and open a pull request, except if the owner of the repository (jghman) says otherwise.
-2. **No secrets.** The repository is public. Never add `youtube-key.txt`, a key, a password or a token, and never print them. No personal data either.
+2. **No secrets.** The repository is public. Never add `youtube-key.txt`, a key, a password or a token, and never print them. No personal data either. The Spotify **Client ID** in `spotify.js` is public and may be there. The **Client Secret** is not needed and must never be there.
 3. **No server and no build step.** Everything runs in the browser, with plain JavaScript and without libraries. No artificial intelligence model is called.
 4. **Do not write generated files by hand:** `songs.json`, `labels.json`, `random.json`, `map.json`, `lengths.json`, `deck.json`. All lists of songs have the same order as `songs.json`. After a change of `songs.json`, `labels.json` or a distance in `engine.js`, run `node tools/random_lists.js`. The original files for `songs.json` and `labels.json` are not here: ask the owner.
 
@@ -34,6 +34,7 @@ Do not reverse these without asking.
 | `taste.js` | `makeTaste(E)`: `learn(yes, no)`, `next(...)`, `harvest(...)`, `expect(...)`, `parts(list)`. The swipe algorithm |
 | `map.js` | Geometry and drawing of the map |
 | `deezer.js` | Search of clips |
+| `spotify.js` | Saves a playlist in the Spotify account of the user, with the sign-in for browser apps (PKCE) |
 | `index.html` | Page, styles and all the interface code. State: `st` playlist, `sw` swipe, `mp` map, `sm` map in the swipe, `wi` characteristics |
 
 The 14 characteristics have fixed numbers: 0 year, 1 voice, 2 type of voice, 3 acoustic, 4 electronic, 5 aggressive, 6 danceable, 7 relaxed, 8 tempo, 9 key, 10 major or minor, 11 sound, 12 genre, 13 country. In a row of `songs.json` the columns are different: 3 year, 4 to 10 voice to relaxed, 11 tempo, 12 key, 13 major or minor, 14 sound.

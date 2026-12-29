@@ -37,7 +37,7 @@ function makeDeezer(ask) {
     return best && { url: best.preview, page: best.link, img: best.album?.cover_big || best.album?.cover_medium || '', title: best.title, artist: best.artist.name, sec: best.duration };
   }
   // The clip, or null when Deezer does not have the song. An error means that Deezer did not answer.
-  return { pick, async find(song, sec) {
+  return { pick, lead, plain, async find(song, sec) {
     const a = lead(song.artist), t = plain(song.title);
     return pick(await ask(`artist:"${a}" track:"${t}"`), song, sec) || pick(await ask(`${a} ${t}`), song, sec);
   } };
