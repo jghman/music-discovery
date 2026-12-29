@@ -107,6 +107,7 @@ Open the page on the phone and add it to the home screen. It then opens like an 
 | `feedback.js` | Sends the corrections of listeners |
 | `manifest.webmanifest`, `icons/` | The app on the home screen |
 | `tools/feedback.py` | Reads corrections and new measurements, and applies the accepted ones to `songs.json` |
+| `tools/voice/voice.py`, `data/voice-measured.json` | Corrects the voice and the type of voice, and the original measured values |
 | `tools/find_not_songs.py` | Writes `not-songs.json` |
 | `tools/random_lists.js` | Computes `random.json` again |
 | `tests/` | Tests of the page in a browser, with imitations of Deezer and YouTube |
@@ -118,6 +119,7 @@ Open the page on the phone and add it to the home screen. It then opens like an 
 ## Data and limits
 
 - The values come from the [AcousticBrainz](https://acousticbrainz.org) sample of 2022, which is in the public domain (CC0). They are automatic estimates and can be wrong.
+- The voice and the type of voice were often wrong. Now they also use all the songs of the artist, and a list of about 560 artists that a language model wrote. `tools/voice/voice.py` explains the method and tests it.
 - Genres and countries come from [MusicBrainz](https://musicbrainz.org). The countries are CC0. The tags are by MusicBrainz contributors, under CC BY-NC-SA 3.0, and so is `labels.json`. The labels of the original music files complete them.
 - The clips and the covers of the albums come from Deezer, under its own terms and privacy policy.
 - The videos are played by the official YouTube player, which must stay visible. Its terms and privacy policy apply.

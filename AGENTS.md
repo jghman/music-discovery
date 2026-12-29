@@ -31,7 +31,7 @@ Do not reverse these without asking.
 | File | Role |
 | --- | --- |
 | `engine.js` | `makeEngine(rows, ready, labels)`: codes, distances, playlist analysis (`detect`, `recommend`) |
-| `taste.js` | `makeTaste(E)`: `learn(yes, no)`, `next(...)`, `harvest(...)`, `expect(...)`, `parts(list)`. The swipe algorithm |
+| `taste.js` | `makeTaste(E)`: `learn(yes, no)`, `next(...)`, `harvest(...)`, `tastes(model)` (the tastes for the final page), `expect(...)`, `parts(list)`. The swipe algorithm |
 | `map.js` | Geometry and drawing of the map |
 | `deezer.js` | Search of clips. `listen(c)` corrects the start and the loudness of a clip in the memory of the browser, and marks a clip without sound (`silent`). Clips are never stored |
 | `spotify.js` | Saves a playlist in the Spotify account of the user, with the sign-in for browser apps (PKCE) |
@@ -61,8 +61,8 @@ A difference below twice its uncertainty is not a result. Choose with some liste
 ## Known weak points
 
 - A niche inside a genre is hard to find without a choice of the kind of music, for example epic film music.
-- A second, very different taste is often not found in 40 swipes.
+- A second, very different taste is found in 40 swipes for about 6 of 10 simulated listeners (`experiments/two_regions.js`).
 - Rare tastes and tastes with three characteristics need many answers.
-- The voice is often wrong. Among 1,712 songs of well-known singers, 26% are marked as songs without voice, and the type of voice is wrong in about 28% of the others.
+- The voice was corrected with `tools/voice/voice.py`. In a test with hidden artists, 98% of the songs by singers are recognised as sung, and the type of voice is right for 88% of the women and 98% of the men. An instrumental song by a singer is usually marked as sung, unless its title says it. Electronic music and jazz are less reliable.
 - The newest songs are from 2014.
 - The year can be the year of a new edition. The lyrics are not in the data.
